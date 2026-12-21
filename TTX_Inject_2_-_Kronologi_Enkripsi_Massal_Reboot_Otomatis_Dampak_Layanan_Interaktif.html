@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BNI TTX — Inject 2: Kronologi, Enkripsi Massal, Reboot Otomatis &amp; Dampak Layanan (Interaktif)</title>
+<style>
+:root{
+  --bg:#eef3f8;--surface:#ffffff;--surface-alt:#f4f8fc;--border:#cddbe8;
+  --navy:#082747;--blue:#124b78;--blue-light:#2877ad;--red:#c92d3a;--red-soft:#fdebed;
+  --amber:#d69324;--amber-soft:#fdf4e3;--green:#2c8a67;--green-soft:#e6f5ee;--ink:#16304a;--muted:#5a7086;
+  --shadow:0 8px 24px rgba(8,39,71,.09);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body.dark{
+  --bg:#0b1320;--surface:#132033;--surface-alt:#18283f;--border:#273b56;
+  --navy:#e8f1fa;--blue:#3c8cc7;--blue-light:#5ba4db;--red:#e4505c;--red-soft:#351920;
+  --amber:#e6b65c;--amber-soft:#3a2d14;--green:#45b88d;--green-soft:#123326;--ink:#dce7f2;--muted:#8fa5bd;
+  --shadow:0 8px 26px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Arial,Helvetica,sans-serif;transition:background .25s,color .25s}
+body.alarm{animation:alarmFlash .9s ease 1}
+@keyframes alarmFlash{0%,100%{box-shadow:inset 0 0 0 0 rgba(201,45,58,0)}40%{box-shadow:inset 0 0 0 12px rgba(201,45,58,.45)}}
+
+/* Header */
+header{background:linear-gradient(110deg,#061d35,#124b78 70%,#195c90);color:#fff;padding:14px clamp(16px,3.5vw,38px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 4px 16px rgba(6,29,53,.22)}
+.title-wrap h1{margin:0;font-size:clamp(18px,2.4vw,24px)}
+.title-wrap p{margin:3px 0 0;font-size:12.5px;opacity:.85}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bni-logo{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:20px}
+.bni-mark{background:#f15a24;color:#fff;padding:3px 9px;border-radius:6px;font-size:14px}
+.btn-top{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
+.btn-top:hover{background:rgba(255,255,255,.26)}
+
+main{max-width:1320px;margin:16px auto 36px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+
+/* Controls */
+.controls{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--shadow);position:sticky;top:8px;z-index:50}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer;background:var(--blue);color:#fff;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.play{background:var(--red);min-width:150px}
+.btn.secondary{background:var(--surface-alt);color:var(--ink);border:1px solid var(--border)}
+.btn.active-spd{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+.progress{flex:1 1 220px;min-width:180px;height:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:99px;overflow:hidden;position:relative}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width .5s ease}
+.status-chip{font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border);color:var(--navy);font-variant-numeric:tabular-nums}
+.kbd-hint{font-size:11px;color:var(--muted)}
+.kbd-hint kbd{font-family:var(--mono);background:var(--surface-alt);border:1px solid var(--border);border-radius:4px;padding:0 5px}
+
+/* Story card (narrator) */
+.story{display:grid;grid-template-columns:150px 1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.story-clock{background:linear-gradient(160deg,#061d35,#124b78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;text-align:center;gap:4px}
+.story-clock .lbl{font-size:10.5px;letter-spacing:1px;opacity:.75;text-transform:uppercase}
+.story-clock .time{font:800 30px/1 var(--mono);font-variant-numeric:tabular-nums}
+.story-clock .stepbig{font-size:46px;line-height:1;margin-top:6px}
+.story-clock .sev{margin-top:8px;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:#2c8a67}
+.story-body{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.story-title{margin:0;font-size:clamp(17px,2vw,21px);color:var(--navy)}
+.story-title small{display:block;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--red);text-transform:uppercase;margin-bottom:2px}
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sbox{border-radius:10px;padding:10px 12px;border:1px solid var(--border);background:var(--surface-alt)}
+.sbox h4{margin:0 0 4px;font-size:12px;letter-spacing:.3px}
+.sbox p{margin:0;font-size:13px}
+.sbox.what h4{color:var(--blue-light)}
+.sbox.analogy{background:var(--amber-soft);border-color:rgba(214,147,36,.45)}
+.sbox.analogy h4{color:var(--amber)}
+.sbox.why{background:var(--red-soft);border-color:rgba(201,45,58,.35)}
+.sbox.why h4{color:var(--red)}
+.discuss{display:flex;gap:10px;align-items:flex-start;background:var(--green-soft);border:1px dashed var(--green);border-radius:10px;padding:9px 12px}
+.discuss b{color:var(--green);white-space:nowrap;font-size:12.5px}
+.discuss span{font-size:13px}
+.fade-in{animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Board */
+.board{display:grid;grid-template-columns:240px 1fr 260px;gap:16px;align-items:stretch}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.panel-head{background:linear-gradient(90deg,#082747,#124b78);color:#fff;padding:10px 15px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:10px}
+
+/* Timeline */
+.tl-wrap{position:relative;display:flex;flex-direction:column;gap:12px;padding-left:22px}
+.tl-line{position:absolute;left:7px;top:16px;bottom:16px;width:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.tl-line-fill{width:100%;height:0%;background:var(--red);transition:height .6s ease}
+.tl-card{position:relative;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:11px;padding:10px 12px;cursor:pointer;transition:all .3s ease;opacity:.55}
+.tl-card::before{content:'';position:absolute;left:-21px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--border);transition:all .3s}
+.tl-card:hover{opacity:.9}
+.tl-card.active{opacity:1;border-color:var(--red);background:var(--red-soft);transform:translateX(3px)}
+.tl-card.active::before{border-color:var(--red);background:var(--red);animation:pulseDot 1.2s infinite}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(201,45,58,.55)}100%{box-shadow:0 0 0 10px rgba(201,45,58,0)}}
+.tl-card.done{opacity:1}
+.tl-card.done::before{border-color:var(--blue-light);background:var(--blue-light)}
+.tl-time{font-weight:800;font-size:14px;color:var(--navy);margin-bottom:3px;font-family:var(--mono)}
+.tl-card.active .tl-time{color:var(--red)}
+.tl-desc{font-size:12.5px;margin:0;line-height:1.4}
+.gap-note{font-size:11px;color:var(--muted);text-align:center;font-style:italic;margin:-4px 0}
+
+/* Center stage */
+.sys-stage{display:flex;flex-direction:column;gap:12px;height:100%;justify-content:space-between}
+.sys-flow{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:16px 4px 4px}
+.actor-box{flex:0 0 96px;min-width:88px;background:var(--surface-alt);border:2px solid var(--border);border-radius:12px;padding:10px 8px;text-align:center;color:var(--navy);transition:all .35s ease;position:relative}
+.actor-box .emo{font-size:32px;line-height:1;display:inline-block;transition:transform .3s}
+.actor-box.active{border-color:var(--red);background:var(--red-soft);box-shadow:0 0 0 4px rgba(201,45,58,.18);transform:translateY(-3px)}
+.actor-box.active .emo{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.actor-box.done{border-color:var(--blue-light)}
+.actor-box.off{filter:grayscale(1);opacity:.75}
+.actor-label{font-weight:800;font-size:11.5px;margin-top:4px;line-height:1.2}
+.actor-sub{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.2}
+.actor-box.active .actor-sub{color:var(--red);font-weight:700}
+.off-tag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#55687c;color:#fff;font-size:9px;font-weight:800;padding:1px 7px;border-radius:99px;display:none;white-space:nowrap}
+.actor-box.off .off-tag{display:block}
+.ram-mini{width:100%;height:7px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:6px}
+.ram-mini-fill{height:100%;width:100%;background:var(--green);transition:width 1.6s ease,background .5s}
+.ram-mini-fill.wiped{width:0%;background:var(--red)}
+
+.flow-arrow{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:24px;opacity:.25;transition:opacity .3s}
+.flow-arrow.active{opacity:1}
+.flow-arrow svg{width:26px;height:22px;overflow:visible}
+.flow-dash{stroke:var(--red);stroke-width:2.5;stroke-dasharray:5 4;animation:dashMove .85s linear infinite}
+.flow-head{fill:var(--red)}
+@keyframes dashMove{to{stroke-dashoffset:-18}}
+.packet{position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);opacity:0}
+.flow-arrow.active .packet{animation:packet 1s linear infinite}
+@keyframes packet{0%{left:-4px;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:22px;opacity:0}}
+.spinning{animation:spinFast 1.4s linear infinite}
+@keyframes spinFast{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* Encryption zone */
+.enc-zone{flex:1 1 auto;min-width:270px;position:relative;border:2px dashed var(--border);border-radius:14px;padding:22px 10px 12px;background:var(--surface-alt);transition:all .35s ease}
+.enc-zone.active{border-color:var(--red);background:var(--red-soft)}
+.enc-zone.shake{animation:shake .5s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.enc-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--muted);color:#fff;font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;transition:background .3s}
+.enc-zone.active .enc-badge{background:var(--red)}
+.srv-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.srv-item{position:relative;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:10px 5px 8px;text-align:center;transition:all .3s ease;overflow:hidden}
+.srv-item span{display:block;font-size:10.5px;font-weight:700;color:var(--navy);line-height:1.2;margin-top:4px}
+.srv-icon{font-size:20px;line-height:1.2;display:inline-block}
+.srv-item .scramble{display:block;font:700 9px/1.2 var(--mono);color:var(--green);margin-top:3px;letter-spacing:.5px}
+.srv-item.locked{border-color:var(--red);box-shadow:0 0 0 2px rgba(201,45,58,.15)}
+.srv-item.locked .scramble{color:var(--red)}
+.srv-item.locked::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(201,45,58,.12);animation:lockIn .4s ease}
+@keyframes lockIn{from{transform:scale(2.2);opacity:0}to{transform:scale(1);opacity:1}}
+.srv-item.rebooting{border-color:var(--amber);background:rgba(214,147,36,.12);animation:rebootPulse 1.1s ease-in-out infinite}
+.srv-item.rebooting::after{content:'⟳';color:var(--amber);font-size:30px;background:rgba(214,147,36,.10);animation:spinFast 1.4s linear infinite}
+@keyframes rebootPulse{0%,100%{opacity:1}50%{opacity:.7}}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.counter{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px;text-align:center}
+.counter b{display:block;font:800 22px/1.1 var(--mono);color:var(--navy);font-variant-numeric:tabular-nums}
+.counter small{font-size:10.5px;color:var(--muted)}
+.enc-zone.active .counter b{color:var(--red)}
+.note-drop{margin-top:10px;display:flex;justify-content:center;opacity:.35;transition:all .35s;pointer-events:none}
+.note-drop.active{opacity:1;pointer-events:auto;animation:dropIn .6s ease}
+@keyframes dropIn{0%{transform:translateY(-14px) scale(.9);opacity:0}70%{transform:translateY(3px)}100%{transform:none;opacity:1}}
+.note-pill{display:inline-flex;align-items:center;gap:9px;background:var(--surface);border:1.5px solid var(--red);border-radius:10px;padding:7px 11px;cursor:pointer;box-shadow:0 3px 10px rgba(201,45,58,.15)}
+.note-pill:hover{background:var(--red-soft)}
+.note-pill-btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:800;cursor:pointer}
+
+/* Impact */
+.impact-banner{background:var(--surface-alt);border:1.5px solid var(--border);border-radius:12px;padding:12px;transition:all .35s ease}
+.impact-banner.active{border-color:var(--red);background:var(--red-soft)}
+.impact-title{font-weight:800;font-size:12.5px;color:var(--navy);margin-bottom:9px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.impact-banner.active .impact-title{color:var(--red)}
+.health{font-family:var(--mono);font-size:12px}
+.impact-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.imp-item{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:8px 4px 6px;text-align:center;font-size:18px;transition:all .35s}
+.imp-item span{display:block;font-size:10.5px;font-weight:700;color:var(--navy);margin-top:2px;line-height:1.2}
+.imp-item .st{display:inline-block;margin-top:4px;font:800 9px/1 var(--mono);padding:2px 6px;border-radius:4px;background:var(--green);color:#fff}
+.imp-item.down{border-color:var(--red);animation:shake .45s ease}
+.imp-item.down .st{background:var(--red)}
+.imp-item.down > div{filter:grayscale(1);opacity:.55}
+
+/* Glossary */
+.gloss-list{display:flex;flex-direction:column;gap:8px}
+.gloss-item{display:flex;gap:10px;align-items:flex-start;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:9px 10px;transition:all .3s;cursor:help}
+.gloss-item.highlight{border-color:var(--red);background:var(--red-soft);transform:translateX(-3px);box-shadow:0 4px 12px rgba(201,45,58,.15)}
+.gloss-icon{font-size:18px;line-height:1.2}
+.gloss-item b{display:block;font-size:12.5px;color:var(--navy)}
+.gloss-item small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
+.gloss-item .ex{display:none;margin-top:4px;font-size:11.5px;color:var(--ink);font-style:italic}
+.gloss-item.highlight .ex,.gloss-item:hover .ex{display:block}
+
+/* Flowchart */
+.flow-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative}
+.fc-step{position:relative;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:11px;padding:11px 10px;text-align:center;cursor:pointer;transition:all .25s;opacity:.6}
+.fc-step:not(:last-child)::after{content:'➜';position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);z-index:2}
+.fc-step.done:not(:last-child)::after,.fc-step.active:not(:last-child)::after{color:var(--red)}
+.fc-step:hover{opacity:1;transform:translateY(-2px)}
+.fc-step.done{opacity:1;border-color:var(--blue-light)}
+.fc-step.active{opacity:1;border-color:var(--red);background:var(--red-soft);box-shadow:0 0 0 3px rgba(201,45,58,.15);transform:translateY(-3px)}
+.fc-num{display:block;font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--muted);margin-bottom:4px;font-family:var(--mono)}
+.fc-step.active .fc-num{color:var(--red)}
+.fc-txt{display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-top:4px;line-height:1.3}
+.fc-cause{display:block;font-size:10px;color:var(--muted);margin-top:5px;font-style:italic}
+
+/* Lessons */
+.lessons{display:none;grid-template-columns:repeat(3,1fr);gap:10px}
+.lessons.show{display:grid;animation:fadeIn .5s ease}
+.lesson{background:var(--surface-alt);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:10px;padding:10px 12px}
+.lesson b{display:block;color:var(--navy);font-size:13px;margin-bottom:3px}
+.lesson span{font-size:12.5px}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(6,16,28,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:200}
+.modal-backdrop.open{display:flex}
+.modal-card{width:min(100%,700px);background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:fadeIn .3s ease}
+.modal-head{background:var(--red);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h3{margin:0;font-size:14px}
+.modal-body{padding:14px 16px;max-height:68vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.ransom-pre{margin:0;background:#0a0f18;color:#ffccd2;padding:14px;border-radius:10px;font:12px/1.55 var(--mono);white-space:pre-wrap;border:1px solid #592028}
+.read-tip{background:var(--amber-soft);border:1px solid rgba(214,147,36,.5);border-radius:10px;padding:10px 12px;font-size:12.5px}
+.read-tip b{color:var(--amber)}
+.read-tip ul{margin:6px 0 0;padding-left:18px}
+.modal-foot{padding:10px 16px;background:var(--surface-alt);border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+
+/* Ransom note — dramatic */
+.modal-backdrop.ransom{background:radial-gradient(circle at center,rgba(60,0,8,.82),rgba(0,0,0,.94))}
+.ransom-card{position:relative;width:min(100%,760px);background:#05070b;border:1px solid #7a1520;box-shadow:0 0 0 1px #2a0508,0 0 60px rgba(228,40,56,.45),0 20px 60px rgba(0,0,0,.7);animation:crtOn .55s ease}
+@keyframes crtOn{0%{transform:scaleY(.02) scaleX(.6);filter:brightness(3)}55%{transform:scaleY(.02) scaleX(1)}100%{transform:none;filter:none}}
+.ransom-card.glitch{animation:glitch .35s steps(2) 1}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-4px,2px);filter:hue-rotate(20deg)}40%{transform:translate(4px,-2px)}60%{transform:translate(-2px,1px)}100%{transform:none}}
+.scanlines{pointer-events:none;position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.ransom-card::after{content:'';pointer-events:none;position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.65));}
+.ransom-head{background:linear-gradient(90deg,#3a0007,#8e101c,#3a0007);border-bottom:1px solid #c92d3a}
+.ransom-head h3{font-family:var(--mono);letter-spacing:.5px;text-shadow:0 0 8px rgba(255,80,90,.8)}
+.ransom-head .dim{opacity:.7;font-weight:400;font-size:12px}
+.blink{color:#ff3b4a;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ransom-body > *{flex-shrink:0}
+.ransom-body{background:#05070b;padding:16px 18px;cursor:pointer}
+.lock-art{margin:0 auto;color:#ff2d3f;font:700 12px/1.15 var(--mono);text-align:left;width:max-content;max-width:100%;overflow:visible;padding:4px 8px;text-shadow:0 0 6px rgba(255,45,63,.9),0 0 18px rgba(255,45,63,.5);animation:lockPulse 1.6s ease-in-out infinite}
+@keyframes lockPulse{0%,100%{opacity:1;filter:brightness(1)}50%{opacity:.75;filter:brightness(1.6)}}
+.ransom-body .ransom-pre{background:transparent;border:0;padding:6px 0 0;color:#ff9aa4;font:12.5px/1.55 var(--mono);text-shadow:0 0 5px rgba(255,60,75,.55);overflow-x:auto;white-space:pre}
+.ransom-pre.typing::after{content:'█';color:#ff3b4a;animation:blink .7s steps(1) infinite}
+.countdown{margin-top:12px;border:1px solid #c92d3a;border-radius:8px;padding:10px;text-align:center;background:rgba(201,45,58,.08);opacity:0;transition:opacity .4s}
+.countdown.show{opacity:1}
+.countdown small{display:block;font:700 10.5px/1 var(--mono);letter-spacing:2px;color:#ff8a95}
+.countdown b{display:block;margin-top:6px;font:800 clamp(30px,6vw,46px)/1 var(--mono);color:#ff2d3f;letter-spacing:3px;text-shadow:0 0 10px rgba(255,45,63,.9),0 0 30px rgba(255,45,63,.5);font-variant-numeric:tabular-nums;animation:lockPulse 1s ease-in-out infinite}
+.ransom-foot{background:#0b0d12;border-top:1px solid #3a0a10;align-items:center}
+.sim-tag{margin-right:auto;font:700 10.5px var(--mono);color:#8fa5bd;letter-spacing:1px}
+.ransom-foot .btn.secondary{background:#151a22;color:#dce7f2;border-color:#2a3442}
+@media (max-width:640px){.lock-art{font-size:8.5px}.ransom-body .ransom-pre{font-size:10.5px}}
+.toast{position:fixed;bottom:20px;right:20px;background:#082747;color:#fff;padding:11px 16px;border-radius:9px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s;z-index:300}
+.toast.show{opacity:1;transform:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0}
+
+@media(max-width:1100px){
+  .board{grid-template-columns:1fr}
+  .sys-flow{flex-wrap:wrap;justify-content:center;gap:10px}
+  .sys-flow .actor-box{flex:0 0 110px}
+  .sys-flow .enc-zone{flex:1 1 100%;order:3}
+  .flow-arrow{display:none}
+  .flow-row{grid-template-columns:repeat(3,1fr)}
+  .fc-step::after{display:none}
+  .story-grid,.lessons.show{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .story{grid-template-columns:1fr}
+  .srv-row,.impact-grid{grid-template-columns:repeat(2,1fr)}
+  .flow-row{grid-template-columns:repeat(2,1fr)}
+  .controls{position:static}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  .controls,.btn-top,.toast,.modal-backdrop{display:none!important}
+  body{background:#fff;color:#000}
+  .panel,.story{box-shadow:none;break-inside:avoid}
+}
+
+/* ===== Tabs ===== */
+.tabbar{max-width:1320px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--border);background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;box-shadow:var(--shadow);opacity:.7;transition:all .2s}
+.tab:hover{opacity:1}
+.tab.on{opacity:1;background:linear-gradient(90deg,#082747,#124b78);color:#fff;border-color:#124b78}
+.tab .new{font-size:9.5px;background:#c92d3a;color:#fff;border-radius:99px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.tabpane[hidden]{display:none!important}
+.what-link{border:0;background:none;color:var(--blue-light);font-weight:800;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline;align-self:flex-start}
+.awam{max-width:1320px;margin:0 auto 36px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.awam-intro{font-size:13px;line-height:1.55;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
+.awam-nav{display:flex;gap:8px;flex-wrap:wrap}
+.anav{flex:1 1 160px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px;font-weight:800;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow)}
+.anav .n{font:800 10px var(--mono);opacity:.6;margin-right:4px}
+.anav.on{background:var(--blue-light);color:#fff;border-color:var(--blue-light)}
+.awam-topic{display:none;flex-direction:column;gap:16px}
+.awam-topic.on{display:flex;animation:fadeIn .35s ease}
+.awam{--green-soft:#e6f5ee;--amber-soft:#fdf4e3}
+body.dark .awam{--green-soft:#123326;--amber-soft:#3a2d14}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 12px);opacity:0}}
+@keyframes travelBack{0%{left:calc(100% - 12px);opacity:0}12%{opacity:1}88%{opacity:1}100%{left:0;opacity:0}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(201,45,58,.4)}50%{box-shadow:0 0 0 8px rgba(201,45,58,0)}}
+@keyframes magScan{0%{left:-20px;top:4px}50%{left:70%;top:30px}100%{left:-20px;top:4px}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.awam .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.awam .panel-head{background:linear-gradient(90deg,#082747,#124b78);color:#fff;padding:10px 15px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.awam .panel-head .replay{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:7px;padding:4px 10px;font-weight:700;font-size:11.5px;cursor:pointer}
+.awam .panel-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:12px}
+.awam .topic-hero{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.awam .th-ico{width:68px;height:68px;border-radius:16px;background:linear-gradient(135deg,#082747,#124b78);display:flex;align-items:center;justify-content:center;font-size:36px}
+.awam .th-ico span{display:inline-block;animation:bob 1.4s ease-in-out infinite}
+.awam .topic-hero h2{margin:0;font-size:clamp(18px,2.2vw,22px);color:var(--navy)}
+.awam .topic-hero p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.awam .th-date{font:800 11px var(--mono);background:var(--red);color:#fff;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.awam .topic-body{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.awam .stage-panel .panel-body{gap:10px}
+.awam .illu{font:700 9.5px var(--mono);color:var(--amber);border:1px solid var(--amber);border-radius:99px;padding:1px 7px;text-transform:none;letter-spacing:0;background:var(--surface)}
+.awam .scene{position:relative;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:14px;min-height:250px;overflow:hidden}
+.awam .caps{list-style:none;margin:0;padding:0;counter-reset:c;display:flex;flex-direction:column;gap:5px}
+.awam .caps li{counter-increment:c;position:relative;padding:6px 10px 6px 34px;border:1px solid var(--border);border-radius:8px;background:var(--surface-alt);font-size:12.5px;opacity:.4;transition:all .35s}
+.awam .caps li::before{content:counter(c);position:absolute;left:8px;top:6px;width:19px;height:19px;border-radius:50%;background:var(--border);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.awam .caps li.on{opacity:1}
+.awam .caps li.on::before{background:var(--blue-light)}
+.awam .caps li.cur{border-color:var(--red);background:var(--red-soft)}
+.awam .caps li.cur::before{background:var(--red)}
+.awam .info-col{display:flex;flex-direction:column;gap:12px}
+.awam .ibox{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.awam .ibox h4{margin:0 0 6px;font-size:13px;color:var(--navy)}
+.awam .ibox p,.awam .ibox ul{margin:0;font-size:12.5px;line-height:1.5}
+.awam .ibox ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.awam .ibox.scen{border-left:4px solid var(--red)}
+.awam .ibox.ana{border-left:4px solid var(--amber);background:var(--amber-soft)}
+.awam .ibox.why{border-left:4px solid var(--navy)}
+.awam .ibox.good{border-left:4px solid var(--green)}
+.awam .rv{transition:all .45s ease}
+.awam .rv:not(.on){opacity:0;transform:translateY(8px) scale(.96)}
+.awam .dimmer{transition:all .45s}
+.awam .dimmer:not(.on){opacity:.25;filter:grayscale(.7)}
+.awam .row3{display:grid;grid-template-columns:1fr 54px 1fr 54px 1fr;align-items:center;gap:4px}
+.awam .box{background:var(--surface);border:2px solid var(--border);border-radius:11px;padding:9px 6px;text-align:center;font-size:11px;font-weight:700;color:var(--navy);position:relative;transition:all .45s}
+.awam .box .e{font-size:26px;display:block;line-height:1.15}
+.awam .box small{display:block;font-size:9.5px;color:var(--muted);font-weight:700}
+.awam .box.red{border-color:var(--red);background:var(--red-soft)}
+.awam .box.green{border-color:var(--green);background:var(--green-soft)}
+.awam .wire{position:relative;height:4px;background:var(--border);border-radius:9px}
+.awam .wire i{position:absolute;top:-4px;left:0;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);opacity:0}
+.awam .wire.on{background:var(--red)}
+.awam .wire.on i{animation:travel 1.2s linear infinite}
+.awam .wire.back.on i{animation:travelBack 1.2s linear infinite;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.awam .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;border:1px solid var(--red);color:var(--red);background:var(--red-soft)}
+.awam .chip.green{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.awam .chip.amber{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.awam .chip.blue{border-color:var(--blue-light);color:var(--blue-light);background:var(--surface)}
+.awam .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.awam .code{background:#0d1420;color:#c9d7e8;border-radius:8px;padding:8px 10px;font:10.5px/1.55 var(--mono);text-align:left;position:relative;overflow:hidden}
+.awam .code .ln{display:block;white-space:nowrap}
+.awam .code .bugline{transition:all .4s}
+.awam .on.bugline,.awam .code .bugline.on{background:rgba(201,45,58,.35);color:#ffb3ba}
+.awam .magnifier{position:absolute;font-size:20px;top:6px;left:-30px;transition:none}
+.awam .scan .magnifier{animation:magScan 2s ease-in-out infinite}
+@keyframes magScan{0%{left:-20px;top:4px}50%{left:70%;top:30px}100%{left:-20px;top:4px}}
+.awam .patch{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px}
+.awam .patch .day{width:64px;border-radius:10px;overflow:hidden;border:2px solid var(--red);text-align:center;background:var(--surface)}
+.awam .patch .day b{display:block;background:var(--red);color:#fff;font-size:10px;padding:2px}
+.awam .patch .day span{display:block;font:900 24px/1.2 var(--mono);color:var(--red)}
+.awam .mail{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;overflow:hidden;font-size:12px}
+.awam .mail-top{background:var(--navy);color:var(--surface);padding:6px 10px;font-weight:800;font-size:11.5px;display:flex;justify-content:space-between}
+.awam body.dark .mail-top{background:#1b3554;color:#fff}
+.awam .mail-row{padding:6px 10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px}
+.awam .mail-row.new{font-weight:800;background:var(--amber-soft)}
+.awam .mail-body{padding:14px 12px 10px;border-top:1px solid var(--border);line-height:2.2}
+.awam .flag{position:relative}
+.awam .flag.on{background:rgba(201,45,58,.15);outline:2px solid var(--red);border-radius:4px}
+.awam .flag .ft{position:absolute;right:-4px;top:-14px;font-size:9.5px;font-weight:900;color:#fff;background:var(--red);border-radius:99px;padding:0 6px;opacity:0;transition:opacity .3s;white-space:nowrap}
+.awam .flag.on .ft{opacity:1}
+.awam .fakebtn{display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:4px 10px;font-weight:800;font-size:11px;margin-top:6px}
+.awam .login{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:10px;font-size:11.5px;display:flex;flex-direction:column;gap:6px}
+.awam .login .url{font:10.5px var(--mono);background:var(--surface-alt);border-radius:6px;padding:3px 7px;color:var(--red)}
+.awam .login .inp{border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-family:var(--mono);min-height:26px}
+.awam .cursor{display:inline-block;width:6px;background:var(--ink);animation:blink .8s steps(1) infinite}
+.awam .hookline{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px}
+.awam .hookline .wire{flex:1;max-width:220px}
+.awam .mini{border:1px solid var(--border);border-radius:8px;overflow:hidden;font:10.5px/1.4 var(--mono);background:var(--surface);text-align:left}
+.awam .mini-h{background:var(--surface-alt);padding:3px 7px;font-weight:700;color:var(--muted)}
+.awam .mini-r{padding:3px 7px;border-top:1px solid var(--border)}
+.awam .mini-r.bad{background:var(--red-soft);color:var(--red);font-weight:800}
+.awam .mini-r.bad em{font-style:normal;font-size:9px;background:var(--red);color:#fff;border-radius:99px;padding:0 5px;margin-left:4px}
+.awam .bk3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.awam .bk3 .box{font-size:11px}
+.awam .bk3 .box.on{border-color:var(--red);background:var(--red-soft)}
+.awam .bk3 .t{font-size:15px;letter-spacing:3px;opacity:0;transition:opacity .4s}
+.awam .bk3 .box.on .t{opacity:1}
+.awam .lat{position:relative;height:300px}
+.awam .lat svg{position:absolute;inset:0;width:100%;height:100%}
+.awam .lat line{stroke:var(--border);stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:6 5;transition:stroke .4s}
+.awam .lat line.on{stroke:var(--red);stroke-dasharray:none}
+.awam .lnode{position:absolute;transform:translate(-50%,-50%);width:96px;text-align:center;background:var(--surface);border:2px solid var(--border);border-radius:11px;padding:6px 4px;font-size:10.5px;font-weight:800;color:var(--navy);transition:all .45s;z-index:1}
+.awam .lnode .e{font-size:22px;display:block}
+.awam .lnode.on{border-color:var(--red);background:var(--red-soft)}
+.awam .lnode.on::after{content:'🔑';position:absolute;top:-10px;right:-8px;font-size:14px;animation:pop .35s ease}
+.awam .latk{position:absolute;transform:translate(-50%,-115%);font-size:26px;z-index:3;transition:left 1s ease,top 1s ease;left:10%;top:50%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.awam .latk span{display:inline-block;animation:bob .9s ease-in-out infinite}
+.awam .ex-chart{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px}
+.awam .ex-chart svg{width:100%;height:90px;display:block}
+.awam .ex-chart .thr{stroke:var(--amber);stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.awam .ex-chart .trf{fill:none;stroke:var(--red);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-dasharray:1000;stroke-dashoffset:1000}
+.awam .ex-chart.on .trf{animation:draw 5s linear forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.awam .ex-legend{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700}
+.awam .pile{font-size:15px;letter-spacing:1px;min-height:20px}
+.awam .fw{font-size:26px;display:block}
+.awam .srvgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.awam .sv{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;text-align:center;padding:6px 2px;font-size:18px;position:relative;transition:all .3s}
+.awam .sv.lock{border-color:var(--red);background:var(--red-soft)}
+.awam .sv.lock::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(201,45,58,.18);animation:pop .35s ease}
+.awam .sv .note{position:absolute;right:-4px;top:-6px;font-size:12px;opacity:0;transition:opacity .3s}
+.awam .sv.noted .note{opacity:1}
+.awam .enc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.awam .ram{height:10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-top:4px}
+.awam .ram i{display:block;height:100%;width:100%;background:var(--green);transition:width 1.4s ease,background .4s}
+.awam .ram.wiped i{width:0;background:var(--red)}
+.awam .dwcard{background:#0a0f18;color:#ffccd2;border:1px solid #7d2530;border-radius:10px;padding:9px 11px;font:11px/1.5 var(--mono)}
+.awam .dwcard b{color:#ff6b78}
+.awam .threats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.awam .threat{border:2px solid var(--red);border-radius:10px;padding:8px;text-align:center;font-size:11.5px;font-weight:800;color:var(--red);background:var(--red-soft)}
+.awam .threat .e{font-size:22px;display:block}
+/* ===== Adegan khusus Inject 2 ===== */
+.awam .opaque{background-color:var(--surface)}
+.awam .box.red,.awam .box.green{background-color:var(--surface)}
+.awam .box.red{background-image:linear-gradient(var(--red-soft),var(--red-soft))}
+.awam .box.green{background-image:linear-gradient(var(--green-soft),var(--green-soft))}
+/* SIEM */
+.awam .siem-row{display:grid;grid-template-columns:110px 1fr 170px 1fr 110px;gap:6px;align-items:center}
+.awam .src{display:flex;flex-direction:column;gap:6px}
+.awam .src .box{padding:5px 4px;font-size:10.5px}
+.awam .src .box .e{font-size:18px}
+.awam .rules{margin-top:6px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.awam .rule{font:700 10px/1.3 var(--mono);padding:3px 6px;border-radius:5px;background:var(--green-soft);color:var(--green);transition:all .35s}
+.awam .rule.off{background:var(--red-soft);color:var(--red);text-decoration:line-through}
+.awam .bell{font-size:24px;display:inline-block}
+.awam .bell.ring{animation:ringBell .5s ease-in-out 3}
+@keyframes ringBell{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.awam .key-badge{position:absolute;top:-8px;right:-6px;font-size:11px;font-weight:900;background:var(--amber);color:#fff;border-radius:99px;padding:1px 6px}
+/* Enkripsi */
+.awam .encgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.awam .fileb{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px 6px;text-align:center;position:relative;transition:all .35s;overflow:hidden}
+.awam .fileb b{display:block;font-size:11px;color:var(--navy)}
+.awam .fileb code{display:block;margin-top:4px;font:700 10px var(--mono);color:var(--green);min-height:14px}
+.awam .fileb.scr code{color:var(--red)}
+.awam .fileb.lk{border-color:var(--red);background-image:linear-gradient(var(--red-soft),var(--red-soft))}
+.awam .fileb.lk::after{content:'🔒';position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--red);animation:pop .35s ease}
+.awam .virus{font-size:24px;display:inline-block;animation:bob 1s ease-in-out infinite}
+/* Catatan tebusan */
+.awam .dirs{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.awam .dir{background:var(--surface);border:1px solid var(--border);border-radius:6px;text-align:center;font-size:15px;padding:4px 0;position:relative}
+.awam .dir .nt{position:absolute;right:-3px;top:-6px;font-size:11px;opacity:0;transition:opacity .25s}
+.awam .dir.noted{border-color:var(--red)}
+.awam .dir.noted .nt{opacity:1;animation:pop .3s ease}
+.awam .notepeek{background:#0a0f18;color:#ffccd2;border:1px solid #592028;border-radius:9px;padding:9px 11px;font:11px/1.55 var(--mono);white-space:pre-wrap}
+.awam .notepeek .hl{background:rgba(201,45,58,.35);border-radius:3px;padding:0 2px}
+.awam .bigcount{font:900 22px var(--mono);color:var(--red)}
+/* RAM */
+.awam .ramrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.awam .mem{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:8px 10px}
+.awam .mem h5{margin:0 0 6px;font-size:11.5px;color:var(--navy)}
+.awam .clue{font:700 10.5px var(--mono);padding:3px 6px;border-radius:5px;background:var(--amber-soft);color:var(--amber);margin-bottom:4px;transition:all .6s}
+.awam .clue.gone{opacity:0;transform:translateX(30px);height:0;padding:0;margin:0}
+.awam .screen{height:56px;border-radius:8px;background:#0d1420;display:flex;align-items:center;justify-content:center;color:#7ee787;font:700 11px var(--mono);transition:background .3s}
+.awam .screen.black{background:#000;color:#000}
+.awam .spinner{display:inline-block;font-size:22px}
+.awam .spinner.on{animation:spin 1.2s linear infinite}
+/* Dampak */
+.awam .txflow{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;align-items:center;gap:6px}
+.awam .txflow .box{width:110px}
+.awam .txflow .wire{width:70px}
+.awam .wire.ok.on{background:var(--green)}
+.awam .wire.ok.on i{background:var(--green);box-shadow:0 0 8px var(--green)}
+.awam .bounce{font-size:22px;color:var(--red);font-weight:900;opacity:0}
+.awam .chans{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.awam .ch{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;text-align:center;padding:7px 4px;font-size:10.5px;font-weight:700;color:var(--navy);transition:all .35s}
+.awam .ch .e{font-size:20px;display:block}
+.awam .ch .st{display:inline-block;margin-top:3px;font:800 9px var(--mono);padding:1px 6px;border-radius:4px;background:var(--green);color:#fff}
+.awam .ch.down{border-color:var(--red);background-image:linear-gradient(var(--red-soft),var(--red-soft));animation:shake .4s ease}
+.awam .ch.down .st{background:var(--red)}
+.awam .queue{text-align:center;font-size:22px;letter-spacing:4px;margin-top:10px;min-height:30px}
+@media(max-width:900px){.awam .siem-row,.awam .ramrow,.awam .txflow{grid-template-columns:1fr}.awam .encgrid{grid-template-columns:repeat(2,1fr)}.awam .chans{grid-template-columns:repeat(2,1fr)}.awam .dirs{grid-template-columns:repeat(4,1fr)}}
+
+.pill-red{background:#c92d3a;color:#fff;padding:5px 11px;border-radius:7px;font-weight:800;font-size:12px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-wrap">
+    <h1>Kronologi, Enkripsi Massal, Reboot Otomatis, &amp; Dampak Layanan</h1>
+    <p>Table Top Exercise (TTX) · Inject 2 · Minggu, 20 Desember 2026 (03.05 – 04.40 WIB)</p>
+  </div>
+  <div class="header-right">
+    <div class="bni-logo"><span class="bni-mark">TTX</span> BNI</div>
+    <span class="pill-red">INJECT 2</span>
+    <button type="button" class="btn-top" id="themeBtn" onclick="toggleTheme()">🌙 Mode Gelap</button>
+  </div>
+</header>
+
+<nav class="tabbar" role="tablist">
+  <button type="button" class="tab on" id="tabBtn-sim" onclick="showTab('sim')">▶ Simulasi Inject 2</button>
+  <button type="button" class="tab" id="tabBtn-ex" onclick="showTab('ex')">📘 Penjelasan untuk Orang Awam<span class="new">BARU</span></button>
+</nav>
+
+<main class="tabpane" id="pane-sim">
+  <!-- Controls -->
+  <section class="controls">
+    <div class="btn-row">
+      <button type="button" class="btn play" id="playBtn" onclick="togglePlay()">▶ Putar Simulasi</button>
+      <button type="button" class="btn secondary" onclick="prevStep()">◀ Sebelumnya</button>
+      <button type="button" class="btn secondary" onclick="nextStep()">Berikutnya ▶</button>
+      <button type="button" class="btn secondary" onclick="resetSim()">↺ Ulangi</button>
+    </div>
+    <div class="progress" title="Kemajuan simulasi"><div class="progress-fill" id="progFill"></div></div>
+    <div class="btn-row">
+      <button type="button" class="btn secondary active-spd" id="spd1" onclick="setSpeed(1)">Pelan</button>
+      <button type="button" class="btn secondary" id="spd2" onclick="setSpeed(2)">Cepat</button>
+      <button type="button" class="btn secondary" id="soundBtn" onclick="toggleSound()" title="Nyalakan/matikan suara (tombol M)">🔊 Suara: Nyala</button>
+      <span class="status-chip" id="stepChip">Langkah 1 / 6</span>
+    </div>
+    <div class="kbd-hint">Pintasan: <kbd>Spasi</kbd> putar/jeda · <kbd>←</kbd> <kbd>→</kbd> pindah langkah · <kbd>M</kbd> suara</div>
+  </section>
+
+  <!-- Narrator -->
+  <section class="story" aria-live="polite">
+    <div class="story-clock">
+      <div class="lbl">Waktu</div>
+      <div class="time" id="clock">—</div>
+      <div class="lbl" id="clockUnit">&nbsp;</div>
+      <div class="stepbig" id="storyIcon">👤</div>
+    </div>
+    <div class="story-body" id="storyBody">
+      <h2 class="story-title" id="storyTitle"><small>Langkah 1</small>…</h2>
+      <div class="sbox what"><h4>📌 Fakta</h4><p id="sWhat" style="font-size:14.5px"></p></div>
+      <button type="button" class="what-link" id="whatLink" onclick="openTopic(TOPIC_OF[step-1])">📘 Apa maksudnya? Lihat penjelasan &amp; animasinya →</button>
+    </div>
+  </section>
+
+  <!-- Board -->
+  <section class="board">
+    <!-- Timeline -->
+    <div class="panel">
+      <div class="panel-head">🕒 Kronologi Utama</div>
+      <div class="panel-body">
+        <div class="tl-wrap">
+          <div class="tl-line"><div class="tl-line-fill" id="tlFill"></div></div>
+          <div class="tl-card" id="tl-1" onclick="jumpTo(2)">
+            <div class="tl-time">03.05 WIB</div>
+            <p class="tl-desc">Aturan deteksi (<em>rules</em>) pada SIEM dinonaktifkan menggunakan akun administrator yang sah.</p>
+          </div>
+          <div class="tl-card" id="tl-2" onclick="jumpTo(3)">
+            <div class="tl-time">04.00 WIB</div>
+            <p class="tl-desc">Enkripsi massal dimulai pada server dan database critical (switching &amp; core banking). Berkas <strong>README_RESTORE.txt</strong> ditemukan di 1.420 direktori pada 86 server.</p>
+          </div>
+          <div class="tl-card" id="tl-3" onclick="jumpTo(5)">
+            <div class="tl-time">04.40 WIB</div>
+            <p class="tl-desc">Server utama melakukan <strong>reboot otomatis</strong>, yang menghapus bukti <em>volatile memory</em> (RAM).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center -->
+    <div class="panel">
+      <div class="panel-head">🌐 Ilustrasi Lingkungan Sistem &amp; Dampak Serangan</div>
+      <div class="panel-body sys-stage">
+        <div class="sys-flow">
+          <div class="actor-box" id="node-actor">
+            <div class="emo">🕵️</div>
+            <div class="actor-label">Pelaku</div>
+            <div class="actor-sub" id="actorSub">Akun administrator sah</div>
+          </div>
+          <div class="flow-arrow" id="arr-1"><i class="packet"></i><svg viewBox="0 0 26 24"><line class="flow-dash" x1="0" y1="12" x2="18" y2="12"/><polygon class="flow-head" points="16,6 26,12 16,18"/></svg></div>
+          <div class="actor-box" id="node-siem">
+            <span class="off-tag">NONAKTIF</span>
+            <div class="emo">🛡️</div>
+            <div class="actor-label">SIEM</div>
+            <div class="actor-sub" id="siemSub">Aturan deteksi aktif</div>
+          </div>
+          <div class="flow-arrow" id="arr-2"><i class="packet"></i><svg viewBox="0 0 26 24"><line class="flow-dash" x1="0" y1="12" x2="18" y2="12"/><polygon class="flow-head" points="16,6 26,12 16,18"/></svg></div>
+
+          <div class="enc-zone" id="node-enc">
+            <div class="enc-badge" id="encBadge">Sistem Normal</div>
+            <div class="srv-row">
+              <div class="srv-item" id="srv-1"><div class="srv-icon">🖥️</div><span>Server Aplikasi</span><i class="scramble" data-ok="DATA OK">DATA OK</i></div>
+              <div class="srv-item" id="srv-2"><div class="srv-icon">🗄️</div><span>Database Critical</span><i class="scramble" data-ok="DATA OK">DATA OK</i></div>
+              <div class="srv-item" id="srv-3"><div class="srv-icon">🔁</div><span>Switching</span><i class="scramble" data-ok="DATA OK">DATA OK</i></div>
+              <div class="srv-item" id="srv-4"><div class="srv-icon">🏦</div><span>Core Banking</span><i class="scramble" data-ok="DATA OK">DATA OK</i></div>
+            </div>
+            <div class="counters">
+              <div class="counter"><b id="cSrv">0</b><small>server berisi README_RESTORE.txt</small></div>
+              <div class="counter"><b id="cDir">0</b><small>direktori berisi README_RESTORE.txt</small></div>
+            </div>
+            <div class="note-drop" id="node-note">
+              <div class="note-pill" onclick="openNoteModal()" title="Klik untuk melihat isi README_RESTORE.txt">
+                <span style="font-size:18px">📄</span>
+                <div>
+                  <strong style="font-family:var(--mono);font-size:11px">README_RESTORE.txt</strong>
+                  <div style="font-size:10.5px;color:var(--muted)">1.420 direktori · 86 server</div>
+                </div>
+                <button type="button" class="note-pill-btn" onclick="event.stopPropagation();openNoteModal()">Lihat Isi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-arrow" id="arr-3"><i class="packet"></i><svg viewBox="0 0 26 24"><line class="flow-dash" x1="0" y1="12" x2="18" y2="12"/><polygon class="flow-head" points="16,6 26,12 16,18"/></svg></div>
+          <div class="actor-box" id="node-reboot">
+            <svg id="rebootIcon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <div class="actor-label">Reboot Otomatis</div>
+            <div class="actor-sub" id="ramSub">RAM utuh</div>
+            <div class="ram-mini"><div class="ram-mini-fill" id="ramBar"></div></div>
+          </div>
+        </div>
+
+        <div class="impact-banner" id="node-impact">
+          <div class="impact-title"><span>⚠️ Dampak: Gangguan Layanan Perbankan yang Semakin Meluas</span><span class="health" id="health">5 / 5 layanan normal</span></div>
+          <div class="impact-grid">
+            <div class="imp-item" id="imp-1"><div>🏧</div><span>Layanan ATM</span><i class="st">NORMAL</i></div>
+            <div class="imp-item" id="imp-2"><div>📱</div><span>Mobile Banking</span><i class="st">NORMAL</i></div>
+            <div class="imp-item" id="imp-3"><div>💻</div><span>Internet Banking</span><i class="st">NORMAL</i></div>
+            <div class="imp-item" id="imp-4"><div>💳</div><span>Transaksi Kartu</span><i class="st">NORMAL</i></div>
+            <div class="imp-item" id="imp-5"><div>🔄</div><span>Transfer Antarbank</span><i class="st">NORMAL</i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Glossary -->
+    <div class="panel">
+      <div class="panel-head">📖 Keterangan Istilah</div>
+      <div class="panel-body">
+        <div class="gloss-list">
+          <div class="gloss-item" id="gl-siem"><div class="gloss-icon">📊</div><div><b>SIEM</b><small>Sistem untuk memantau dan mendeteksi aktivitas mencurigakan.</small></div></div>
+          <div class="gloss-item" id="gl-enc"><div class="gloss-icon">🔒</div><div><b>Enkripsi</b><small>Proses mengunci data agar tidak bisa dibaca tanpa kunci pemulihan.</small></div></div>
+          <div class="gloss-item" id="gl-sw"><div class="gloss-icon">🔁</div><div><b>Switching</b><small>Sistem otorisasi dan routing transaksi (kartu ATM/debit).</small></div></div>
+          <div class="gloss-item" id="gl-core"><div class="gloss-icon">🏦</div><div><b>Core Banking</b><small>Sistem inti pencatat seluruh transaksi nasabah.</small></div></div>
+          <div class="gloss-item" id="gl-note"><div class="gloss-icon">📄</div><div><b>README_RESTORE.txt</b><small>Berkas instruksi pelaku ransomware terkait pemulihan data.</small></div></div>
+          <div class="gloss-item" id="gl-ram"><div class="gloss-icon">💾</div><div><b>RAM (Volatile)</b><small>Memori sementara saat sistem berjalan; hilang saat reboot.</small></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flowchart -->
+  <section class="panel">
+    <div class="panel-head">➡️ Flow Chart Alur Kejadian (Sebab – Akibat) <span style="font-size:11px;font-weight:600;opacity:.8">klik langkah untuk melompat</span></div>
+    <div class="panel-body">
+      <div class="flow-row">
+        <div class="fc-step" id="fc-1" onclick="jumpTo(1)"><span class="fc-num">LANGKAH 1</span><div style="font-size:20px">👤</div><span class="fc-txt">Akses admin sah berhasil digunakan</span></div>
+        <div class="fc-step" id="fc-2" onclick="jumpTo(2)"><span class="fc-num">LANGKAH 2 · 03.05</span><div style="font-size:20px">🛡️</div><span class="fc-txt">SIEM dinonaktifkan</span></div>
+        <div class="fc-step" id="fc-3" onclick="jumpTo(3)"><span class="fc-num">LANGKAH 3 · 04.00</span><div style="font-size:20px">🔒</div><span class="fc-txt">Enkripsi massal server &amp; database</span></div>
+        <div class="fc-step" id="fc-4" onclick="jumpTo(4)"><span class="fc-num">LANGKAH 4</span><div style="font-size:20px">📄</div><span class="fc-txt">README_RESTORE.txt (1.420 dir, 86 server)</span></div>
+        <div class="fc-step" id="fc-5" onclick="jumpTo(5)"><span class="fc-num">LANGKAH 5 · 04.40</span><div style="font-size:20px">🔄</div><span class="fc-txt">Reboot otomatis (RAM terhapus)</span></div>
+        <div class="fc-step" id="fc-6" onclick="jumpTo(6)"><span class="fc-num">LANGKAH 6</span><div style="font-size:20px">⚠️</div><span class="fc-txt">Gangguan layanan perbankan meluas</span></div>
+      </div>
+    </div>
+  </section>
+
+  
+
+  <footer>Ilustrasi skenario latihan Table Top Exercise (TTX) · Bukan representasi kondisi operasional aktual Bank BNI.</footer>
+</main>
+
+<div class="tabpane awam" id="pane-ex" hidden>
+  <div class="awam-intro">📘 <b>Penjelasan untuk orang awam.</b> Pilih topik di bawah. Setiap topik berisi pengertian singkat, ilustrasi animasi 5 langkah, kaitannya dengan skenario, analogi sehari-hari, dan cara mencegahnya. Animasi berjalan otomatis saat topik dibuka. <i>Bagian ini materi pembelajaran, bukan bagian dari fakta naskah inject.</i></div>
+  <div class="awam-nav"><button type="button" class="anav" id="anav-siem" onclick="openTopic('siem')"><span class="n">1</span>🛡️ SIEM Dimatikan</button><button type="button" class="anav" id="anav-enc" onclick="openTopic('enc')"><span class="n">2</span>🔒 Enkripsi Massal</button><button type="button" class="anav" id="anav-note" onclick="openTopic('note')"><span class="n">3</span>📄 README_RESTORE.txt</button><button type="button" class="anav" id="anav-ram" onclick="openTopic('ram')"><span class="n">4</span>💾 Reboot & Bukti RAM</button><button type="button" class="anav" id="anav-imp" onclick="openTopic('imp')"><span class="n">5</span>⚠️ Dampak Layanan</button></div>
+  <div id="tab-siem" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>🛡️</span></div><div><h2>1 · SIEM & Aturan Deteksi Dinonaktifkan</h2><p><b>SIEM</b> adalah sistem yang mengumpulkan catatan aktivitas dari seluruh server lalu <b>membunyikan peringatan</b> bila ada pola mencurigakan. Pola itu ditentukan oleh <b>aturan deteksi (rules)</b>.</p></div><span class="th-date">03.05 WIB</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('siem')">↻ Ulangi animasi</button></div>
+<div class="panel-body" id="t-siem" data-max="5"><div class="scene"><div class="siem-row">
+ <div class="src"><div class="box"><span class="e">🖥️</span>Server</div><div class="box"><span class="e">🗄️</span>Database</div><div class="box"><span class="e">🔁</span>Switching</div></div>
+ <div class="wire" data-at="1"><i></i></div>
+ <div class="box" id="siemBox"><span class="e">🛡️</span>SIEM<small>pemantau keamanan</small>
+   <div class="rules"><span class="rule" id="r1">✓ login admin tak wajar</span><span class="rule" id="r2">✓ perubahan file massal</span><span class="rule" id="r3">✓ aktivitas dini hari</span></div></div>
+ <div class="wire" id="siemOut" data-at="1"><i></i></div>
+ <div class="box" id="socBox"><span class="bell" id="bell">🔔</span>Tim SOC<small id="socTxt">menerima peringatan</small></div>
+</div>
+<div class="chips" style="margin-top:12px">
+ <span class="chip amber rv" data-at="2" style="position:relative">🕵️ Pelaku login · <b>akun admin sah</b></span>
+ <span class="chip rv" data-at="3">⛔ 03.05 WIB · aturan deteksi dinonaktifkan</span>
+ <span class="chip rv" data-at="5">🔕 55 menit tanpa peringatan (03.05 → 04.00)</span>
+</div></div><ol class="caps"><li data-at="1">Server, database, dan switching terus mengirim catatan aktivitas ke SIEM; aturan deteksi aktif dan tim SOC menerima peringatan.</li><li data-at="2">Pelaku masuk memakai akun administrator yang <b>sah</b>, sehingga tidak terlihat seperti penyusup.</li><li data-at="3">Pukul 03.05 WIB, aturan deteksi pada SIEM dinonaktifkan satu per satu.</li><li data-at="4">Aktivitas mencurigakan tetap mengalir, tetapi SIEM diam dan tim SOC tidak menerima peringatan apa pun.</li><li data-at="5">Bank "buta" sampai enkripsi massal dimulai pukul 04.00 WIB.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Nama aturan deteksi hanya contoh.</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Aturan deteksi pada SIEM dinonaktifkan sejak pukul <b>03.05 WIB</b> menggunakan <b>akun administrator yang sah</b>, sehingga SIEM tidak memberi peringatan.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti pencuri yang memegang kunci induk asli lalu mematikan CCTV dan alarm gedung sebelum beraksi.</p></div><div class="ibox why"><h4>⚠️ Kenapa Berbahaya</h4><p>Karena akunnya sah dan alarmnya mati, serangan berikutnya berjalan tanpa ada yang tahu.</p></div><div class="ibox good"><h4>🛡️ Cara Mencegah / Mengurangi</h4><ul><li>Kirim peringatan otomatis setiap kali aturan SIEM diubah atau dimatikan.</li><li>Wajibkan persetujuan dua orang untuk perubahan konfigurasi keamanan.</li><li>Pantau perilaku akun admin, termasuk login di luar jam kerja.</li></ul></div></div></div></div><div id="tab-enc" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>🔒</span></div><div><h2>2 · Enkripsi Massal (Ransomware)</h2><p><b>Enkripsi</b> adalah proses mengacak data dengan kunci rahasia. Pada serangan <b>ransomware</b>, pelaku mengacak data korban dan <b>menyimpan kuncinya sendiri</b>, sehingga data tidak bisa dibaca tanpa kunci pemulihan.</p></div><span class="th-date">04.00 WIB</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('enc')">↻ Ulangi animasi</button></div>
+<div class="panel-body" id="t-enc" data-max="5"><div class="scene"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+ <span class="chip rv" data-at="2"><span class="virus">🦠</span> Ransomware berjalan · 04.00 WIB</span>
+ <span class="chip blue rv" data-at="1">📖 Data masih bisa dibaca</span></div>
+<div class="encgrid"><div class="fileb" id="fb0"><span style="font-size:20px">🖥️</span><b>Server Aplikasi</b><code data-ok="app_config ✓">app_config ✓</code></div><div class="fileb" id="fb1"><span style="font-size:20px">🗄️</span><b>Database Critical</b><code data-ok="rekening.db ✓">rekening.db ✓</code></div><div class="fileb" id="fb2"><span style="font-size:20px">🔁</span><b>Switching</b><code data-ok="trx_atm.log ✓">trx_atm.log ✓</code></div><div class="fileb" id="fb3"><span style="font-size:20px">🏦</span><b>Core Banking</b><code data-ok="saldo.dat ✓">saldo.dat ✓</code></div></div>
+<div class="row3" style="margin-top:14px">
+ <div class="box dimmer" data-at="4"><span class="e">🔐</span>Data terkunci<small>di server bank</small></div>
+ <div class="wire" data-at="4"><i></i></div>
+ <div class="box dimmer red" data-at="4"><span class="e">🔑</span>Kunci pemulihan<small>dipegang pelaku</small></div>
+ <div class="wire" data-at="5"><i></i></div><div class="box rv red" data-at="5"><span class="e">💸</span>Dipakai untuk<small>meminta tebusan</small></div>
+</div></div><ol class="caps"><li data-at="1">Sebelum serangan, data di server aplikasi, database, switching, dan core banking bisa dibaca normal.</li><li data-at="2">Pukul 04.00 WIB, program ransomware mulai berjalan di banyak server sekaligus.</li><li data-at="3">Isi file diacak sehingga berubah menjadi karakter tak bermakna.</li><li data-at="4">Data terkunci; kunci pemulihannya hanya dipegang pelaku.</li><li data-at="5">Kunci itulah yang kemudian dijadikan alat untuk meminta tebusan.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Nama file hanya contoh.</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Enkripsi massal dimulai pukul <b>04.00 WIB</b> pada server dan database critical, termasuk <b>switching</b> dan <b>core banking</b>.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti seluruh lemari arsip bank digembok dengan gembok baru, lalu kuncinya dibawa pergi oleh pencuri.</p></div><div class="ibox why"><h4>⚠️ Kenapa Berbahaya</h4><p>Sistem inti tidak bisa membaca datanya sendiri, sehingga transaksi tidak dapat diproses.</p></div><div class="ibox good"><h4>🛡️ Cara Mencegah / Mengurangi</h4><ul><li>Siapkan backup terisolasi dan teruji yang tidak bisa diubah penyerang.</li><li>Batasi hak akses agar satu akun tidak bisa mengubah banyak server sekaligus.</li><li>Pantau perubahan file massal dalam waktu singkat.</li></ul></div></div></div></div><div id="tab-note" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>📄</span></div><div><h2>3 · Berkas README_RESTORE.txt</h2><p><b>README_RESTORE.txt</b> adalah berkas teks yang ditinggalkan pelaku ransomware. Isinya pemberitahuan bahwa data sudah dikunci dan <b>instruksi untuk menghubungi pelaku</b> agar mendapat kunci pemulihan.</p></div><span class="th-date">1.420 DIR · 86 SERVER</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('note')">↻ Ulangi animasi</button></div>
+<div class="panel-body" id="t-note" data-max="5"><div class="scene"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap"><b style="font-size:12px;color:var(--navy)">📂 Direktori sistem</b><span><span class="bigcount" id="dirCount">0</span> <small style="color:var(--muted)">direktori · </small><span class="bigcount" id="srvCount">0</span> <small style="color:var(--muted)">server</small></span></div>
+<div class="dirs" id="dirGrid"><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div><div class="dir">📁<span class="nt">📄</span></div></div>
+<div class="notepeek rv" data-at="4" style="margin-top:12px">README_RESTORE.txt
+&gt;&gt; ALL YOUR CRITICAL SYSTEMS HAVE BEEN ENCRYPTED
+<span class="hl">Do NOT force reboot</span> any encrypted server.
+<span class="hl">Contact us within 24 HOURS</span> to negotiate your decryption key.</div>
+<div class="chips rv" data-at="5" style="margin-top:10px"><span class="chip">🧾 Bukti jelas serangan ransomware</span><span class="chip">⏱️ Tekanan waktu 24 jam</span><span class="chip">💰 Awal pemerasan</span></div></div><ol class="caps"><li data-at="1">Setelah data terkunci, pelaku menyebarkan satu berkas teks ke direktori-direktori sistem.</li><li data-at="2">Berkas yang sama muncul di banyak folder sekaligus.</li><li data-at="3">Total ditemukan di <b>1.420 direktori</b> pada <b>86 server</b>.</li><li data-at="4">Isinya ancaman: data terkunci, larangan reboot, dan tenggat 24 jam untuk menghubungi pelaku.</li><li data-at="5">Berkas ini menjadi bukti jelas serangan ransomware sekaligus awal pemerasan.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Kotak folder mewakili 1.420 direktori; cuplikan teks diambil dari catatan di tab simulasi.</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Berkas <code>README_RESTORE.txt</code> ditemukan di <b>1.420 direktori</b> pada <b>86 server</b>.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti pencuri yang meninggalkan surat "minta tebusan" di setiap ruangan yang sudah ia kunci.</p></div><div class="ibox why"><h4>⚠️ Kenapa Berbahaya</h4><p>Ancaman dan tenggat waktu sengaja dibuat untuk membuat bank panik dan cepat mengambil keputusan.</p></div><div class="ibox good"><h4>🛡️ Cara Mencegah / Mengurangi</h4><ul><li>Jangan menghubungi pelaku secara perorangan; ikuti jalur manajemen krisis resmi.</li><li>Libatkan tim hukum, regulator (OJK), dan BSSN sesuai prosedur.</li><li>Simpan salinan berkas catatan sebagai barang bukti.</li></ul></div></div></div></div><div id="tab-ram" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>💾</span></div><div><h2>4 · Reboot Otomatis &amp; Bukti RAM Hilang</h2><p><b>RAM</b> adalah memori sementara yang menyimpan apa yang sedang berjalan di komputer. Isinya <b>hilang saat komputer dinyalakan ulang (reboot)</b>. Bagi tim forensik, RAM sering menyimpan jejak penting penyerang.</p></div><span class="th-date">04.40 WIB</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('ram')">↻ Ulangi animasi</button></div>
+<div class="panel-body" id="t-ram" data-max="5"><div class="scene"><div class="ramrow">
+ <div class="mem"><h5>💾 RAM (memori sementara)</h5>
+   <div class="clue" id="cl1">🧩 proses program berbahaya</div><div class="clue" id="cl2">🧩 koneksi ke server pelaku</div><div class="clue" id="cl3">🧩 jejak perintah yang dijalankan</div>
+   <div class="rv" data-at="3" style="font:800 11px var(--mono);color:var(--red)">∅ kosong setelah reboot</div></div>
+ <div class="mem"><h5>🖥️ Server utama</h5><div class="screen" id="ramScreen">● SYSTEM RUNNING</div>
+   <div style="text-align:center;margin-top:6px"><span class="spinner" id="ramSpin">🔄</span> <small id="ramState" style="font-weight:800;color:var(--muted)">menyala</small></div></div>
+</div>
+<div class="row3" style="margin-top:12px">
+ <div class="box dimmer" data-at="4"><span class="e">🔍</span>Tim forensik<small>datang memeriksa</small></div>
+ <div class="wire" data-at="4"><i></i></div>
+ <div class="box dimmer red" data-at="4"><span class="e">❓</span>Jejak di RAM<small>sudah hilang</small></div>
+ <div class="wire" data-at="5"><i></i></div>
+ <div class="box dimmer red" data-at="5"><span class="e">🔒</span>Server tetap<small>terkunci</small></div>
+</div></div><ol class="caps"><li data-at="1">Saat server menyala, RAM berisi jejak aktivitas yang sedang berjalan, termasuk aktivitas penyerang.</li><li data-at="2">Pukul 04.40 WIB, server utama melakukan reboot otomatis.</li><li data-at="3">Isi RAM terhapus dan jejak di dalamnya ikut hilang.</li><li data-at="4">Tim forensik kehilangan petunjuk penting yang hanya ada di RAM.</li><li data-at="5">Setelah reboot, seluruh server tetap terkunci.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Isi RAM adalah contoh jejak yang biasa dicari tim forensik.</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Pada pukul <b>04.40 WIB</b>, server utama melakukan <b>reboot otomatis</b> yang menghapus bukti <i>volatile memory</i> (RAM). Setelah reboot, seluruh server tetap terkunci.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti tulisan di papan tulis yang langsung terhapus begitu papan dibersihkan, sebelum sempat difoto.</p></div><div class="ibox why"><h4>⚠️ Kenapa Berbahaya</h4><p>Tanpa jejak di RAM, penyelidikan sulit memastikan bagaimana pelaku bekerja.</p></div><div class="ibox good"><h4>🛡️ Cara Mencegah / Mengurangi</h4><ul><li>Siapkan prosedur pengambilan salinan memori (memory capture) sebelum server di-reboot.</li><li>Nonaktifkan reboot otomatis yang tidak perlu pada server kritis saat insiden.</li><li>Isolasi jaringan dulu, matikan belakangan, sesuai prosedur forensik.</li></ul></div></div></div></div><div id="tab-imp" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>⚠️</span></div><div><h2>5 · Dampak ke Layanan Nasabah</h2><p>Hampir semua layanan bank bergantung pada dua sistem inti: <b>switching</b> (meneruskan transaksi) dan <b>core banking</b> (mencatat saldo). Jika keduanya lumpuh, <b>layanan nasabah ikut berhenti</b>.</p></div><span class="th-date">DAMPAK</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('imp')">↻ Ulangi animasi</button></div>
+<div class="panel-body" id="t-imp" data-max="5"><div class="scene"><div class="txflow">
+ <div class="box opaque"><span class="e">💳</span>Transaksi nasabah</div>
+ <div class="wire ok" id="tw1"><i></i></div>
+ <div class="box opaque" id="tSw"><span class="e">🔁</span>Switching<small id="tSwTxt">meneruskan</small></div>
+ <div class="wire ok" id="tw2"><i></i></div>
+ <div class="box opaque" id="tCore"><span class="e">🏦</span>Core Banking<small id="tCoreTxt">mencatat</small></div>
+</div>
+<div style="text-align:center;margin-top:6px"><span class="chip green rv" data-at="1" id="txOk">✓ transaksi berhasil</span> <span class="chip rv" data-at="3">✕ transaksi ditolak — sistem inti terkunci</span></div>
+<div class="chans"><div class="ch" id="ch0"><span class="e">🏧</span>ATM<br><i class="st">NORMAL</i></div><div class="ch" id="ch1"><span class="e">📱</span>Mobile Banking<br><i class="st">NORMAL</i></div><div class="ch" id="ch2"><span class="e">💻</span>Internet Banking<br><i class="st">NORMAL</i></div><div class="ch" id="ch3"><span class="e">💳</span>Transaksi Kartu<br><i class="st">NORMAL</i></div><div class="ch" id="ch4"><span class="e">🔄</span>Transfer Antarbank<br><i class="st">NORMAL</i></div></div>
+<div class="queue" id="queue"></div></div><ol class="caps"><li data-at="1">Dalam kondisi normal, transaksi nasabah diteruskan switching lalu dicatat core banking.</li><li data-at="2">Switching dan core banking terkunci akibat enkripsi massal.</li><li data-at="3">Transaksi yang masuk tidak bisa diproses dan ditolak.</li><li data-at="4">Layanan nasabah berhenti satu per satu.</li><li data-at="5">Gangguan layanan perbankan semakin meluas dan nasabah terdampak.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Daftar layanan mengikuti panel dampak di tab simulasi.</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Kejadian ini berdampak pada <b>gangguan layanan perbankan yang semakin meluas</b>.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti semua loket bank tutup bersamaan, sementara nasabah sudah antre di depan pintu.</p></div><div class="ibox why"><h4>⚠️ Kenapa Berbahaya</h4><p>Nasabah tidak bisa bertransaksi, sehingga risiko reputasi dan sorotan regulator meningkat cepat.</p></div><div class="ibox good"><h4>🛡️ Cara Mencegah / Mengurangi</h4><ul><li>Siapkan prosedur layanan darurat (fallback) untuk transaksi penting.</li><li>Siapkan komunikasi resmi satu pintu untuk nasabah dan media.</li><li>Uji rencana keberlanjutan bisnis (BCP/DRP) secara berkala.</li></ul></div></div></div></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop ransom" id="noteModal" onclick="if(event.target===this)closeNoteModal()">
+  <div class="modal-card ransom-card" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <div class="scanlines"></div>
+    <div class="modal-head ransom-head">
+      <h3 id="noteModalTitle"><span class="blink">●</span> README_RESTORE.txt <span class="dim">— 1.420 direktori · 86 server</span></h3>
+      <button type="button" class="btn-top" style="padding:4px 10px" onclick="closeNoteModal()">✕ Tutup</button>
+    </div>
+    <div class="modal-body ransom-body" onclick="finishTyping()">
+<pre class="lock-art" aria-hidden="true">               .--------------------.
+              /  .----------------.  \
+              | /                  \ |
+              | |                  | |
+              | |                  | |
+        ._____|_|__________________|_|_____.
+        |                                  |
+        |             ▄██████▄             |
+        |            ██████████            |
+        |             ▀██████▀             |
+        |               ████               |
+        |               ████               |
+        |                                  |
+        |    S Y S T E M   L O C K E D     |
+        |__________________________________|</pre>
+<pre class="ransom-pre" id="ransomText">╔════════════════════════════════════════════════════════╗
+║      !!!  ALL YOUR CRITICAL SYSTEMS ARE LOCKED  !!!    ║
+╚════════════════════════════════════════════════════════╝
+
+We were inside your network long before you noticed.
+
+03:05 WIB  Your detection rules went silent.
+           Nobody was watching. Nobody saw us.
+
+04:00 WIB  We locked everything that matters:
+             [■] Application servers ........ ENCRYPTED
+             [■] Critical databases ......... ENCRYPTED
+             [■] Switching .................. ENCRYPTED
+             [■] Core banking ............... ENCRYPTED
+
+04:40 WIB  Your servers rebooted on their own.
+           Your memory evidence is GONE.
+           And after the reboot... everything is STILL LOCKED.
+
+──────────────────── DAMAGE REPORT ────────────────────
+  Ransom note file : README_RESTORE.txt
+  Directories hit  : 1,420
+  Servers hit      : 86
+  Execution time   : 04:00 WIB (20 December 2026)
+───────────────────────────────────────────────────────
+
+Your ATMs are dark. Your apps are failing.
+Your customers are waiting. Your regulators are watching.
+Every hour you wait, the damage grows.
+
+NO BACKUPS.  NO ESCAPE.  NO MERCY.
+
+RULES — BREAK ONE AND YOUR DATA DIES:
+  1. Do NOT force another reboot or power off any server.
+  2. Do NOT rename, modify, or &quot;repair&quot; encrypted files.
+     Corrupted headers = data UNRECOVERABLE. Forever.
+  3. Do NOT call third-party decryption. It will not work.
+  4. You have 24 HOURS to contact us.
+     When the clock hits zero, your key is DESTROYED.
+
+The clock is already running.
+
+[EXERCISE DISCLAIMER: This message is strictly simulated for
+ Table Top Exercise (TTX) purposes and is NOT a real incident.]</pre>
+    </div>
+    <div class="modal-foot ransom-foot">
+      <span class="sim-tag">SIMULASI TTX · BUKAN INSIDEN NYATA</span>
+      <button type="button" class="btn" style="background:#c92d3a" onclick="closeNoteModal()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STEPS = [
+  { icon:'👤', time:null, title:'Akun administrator yang sah digunakan',
+    what:'Aturan deteksi pada SIEM dinonaktifkan menggunakan akun administrator yang sah.',
+    gloss:[] },
+  { icon:'🛡️', time:'03.05', title:'Aturan deteksi SIEM dinonaktifkan',
+    what:'Sejak pukul 03.05 WIB, sejumlah aturan deteksi pada SIEM telah dinonaktifkan menggunakan akun administrator yang sah. Karena itu, SIEM tidak memberi peringatan.',
+    gloss:['gl-siem'] },
+  { icon:'🔒', time:'04.00', title:'Enkripsi massal dimulai',
+    what:'Hasil investigasi awal mengonfirmasi enkripsi massal dimulai pukul 04.00 WIB pada server dan database critical, termasuk switching dan core banking.',
+    gloss:['gl-enc','gl-sw','gl-core'] },
+  { icon:'📄', time:null, title:'README_RESTORE.txt ditemukan',
+    what:'Berkas README_RESTORE.txt ditemukan di 1.420 direktori sistem pada 86 server.',
+    gloss:['gl-note'] },
+  { icon:'🔄', time:'04.40', title:'Server utama reboot otomatis, lalu tetap terkunci',
+    what:'Pada pukul 04.40 WIB, server utama melakukan reboot otomatis yang menghapus bukti volatile memory (RAM). Setelah reboot, seluruh server tetap terkunci.',
+    gloss:['gl-ram'] },
+  { icon:'⚠️', time:null, title:'Gangguan layanan perbankan meluas',
+    what:'Kejadian tersebut berdampak pada gangguan layanan perbankan yang semakin meluas.',
+    gloss:[] }
+];
+
+const TOTAL = STEPS.length;
+let step = 1, speed = 1, timer = null, anims = [];
+const $ = id => document.getElementById(id);
+
+function toggleTheme(){
+  const dark = document.body.classList.toggle('dark');
+  $('themeBtn').textContent = dark ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+}
+function setSpeed(s){
+  speed = s;
+  $('spd1').classList.toggle('active-spd', s===1);
+  $('spd2').classList.toggle('active-spd', s===2);
+  if(timer){ stopPlay(); startPlay(); }
+}
+function later(fn, ms){ anims.push(setTimeout(fn, ms)); }
+function clearAnims(){ anims.forEach(clearTimeout); anims = []; }
+
+function countTo(el, target, ms){
+  const start = performance.now();
+  const from = parseInt(el.dataset.v || '0', 10);
+  if(from === target){ el.textContent = target.toLocaleString('id-ID'); return; }
+  function tick(now){
+    const p = Math.min(1, (now - start) / ms);
+    const v = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+    el.textContent = v.toLocaleString('id-ID');
+    if(p < 1) anims.push(requestAnimationFrame(tick)); else el.dataset.v = target;
+  }
+  requestAnimationFrame(tick);
+}
+
+function scramble(el, on){
+  if(!on){ el.textContent = el.dataset.ok; return; }
+  const chars = 'A9F#X2$Q7@K!Z0';
+  let n = 0;
+  const iv = setInterval(()=>{
+    el.textContent = Array.from({length:7},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+    if(++n > 8){ clearInterval(iv); el.textContent = '▓▓▓▓▓▓▓'; }
+  }, 60);
+}
+
+function setServers(mode, stagger){
+  ['srv-1','srv-2','srv-3','srv-4'].forEach((id,i)=>{
+    const el = $(id), sc = el.querySelector('.scramble');
+    const apply = ()=>{
+      el.classList.toggle('locked', mode==='locked');
+      el.classList.toggle('rebooting', mode==='reboot');
+      if(mode==='locked'){ scramble(sc, true); if(stagger) SFX.lock(); }
+      else if(mode==='none') scramble(sc, false);
+      else sc.textContent = 'REBOOT…';
+    };
+    stagger ? later(apply, i*350) : apply();
+  });
+}
+
+function setImpacts(down, stagger){
+  let count = 0;
+  ['imp-1','imp-2','imp-3','imp-4','imp-5'].forEach((id,i)=>{
+    const el = $(id);
+    const apply = ()=>{
+      el.classList.toggle('down', down);
+      el.querySelector('.st').textContent = down ? 'GANGGUAN' : 'NORMAL';
+      if(down){ count++; if(stagger) SFX.down(); }
+      $('health').textContent = down ? `${5-count} / 5 layanan normal` : '5 / 5 layanan normal';
+    };
+    stagger && down ? later(apply, 300 + i*450) : apply();
+  });
+  if(!down || !stagger) $('health').textContent = down ? '0 / 5 layanan normal' : '5 / 5 layanan normal';
+}
+
+function alarm(){
+  document.body.classList.remove('alarm'); void document.body.offsetWidth; document.body.classList.add('alarm');
+}
+
+
+/* ===== Efek suara (dibuat langsung oleh browser, tanpa file audio) ===== */
+let AC = null, MASTER = null, soundOn = true, userActed = false, drone = null;
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{userActed=true;},{capture:true}));
+function ac(){
+  if(!AC){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    MASTER = AC.createGain(); MASTER.gain.value = 0.55;
+    const comp = AC.createDynamicsCompressor();
+    MASTER.connect(comp).connect(AC.destination);
+  }
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function canPlay(){ return soundOn && userActed; }
+function tone(freq, dur, type='sine', vol=.2, when=0, slideTo=null){
+  if(!canPlay()) return;
+  const c = ac(), t = c.currentTime + when;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(MASTER); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, vol=.2, when=0, freq=1200, type='lowpass'){
+  if(!canPlay()) return;
+  const c = ac(), t = c.currentTime + when;
+  const buf = c.createBuffer(1, Math.ceil(c.sampleRate*dur), c.sampleRate);
+  const d = buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  const src = c.createBufferSource(); src.buffer = buf;
+  const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = c.createGain();
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(MASTER); src.start(t);
+}
+const SFX = {
+  blip(){ tone(880,.08,'sine',.12); tone(1320,.08,'sine',.08,.06); },
+  login(){ tone(520,.12,'triangle',.15); tone(780,.18,'triangle',.15,.12); },
+  powerDown(){ tone(700,.9,'sawtooth',.16,0,60); noise(.25,.12,0,900); tone(90,.4,'sine',.25,.75); },
+  alarm(){ for(let i=0;i<8;i++) tone(i%2?620:930,.24,'square',.11,i*.25); },
+  lock(){ noise(.07,.35,0,2500,'highpass'); tone(160,.22,'sine',.35,.02,45); },
+  boom(){ tone(70,1.4,'sine',.45,0,30); noise(.9,.25,0,300); },
+  reboot(){ tone(180,1.9,'sawtooth',.10,0,1400); tone(185,1.9,'sawtooth',.06,0,1420); for(let i=0;i<4;i++) tone(1200,.05,'square',.06,.4+i*.35); },
+  down(){ tone(150,.28,'square',.14); tone(110,.32,'square',.12,.12); },
+  type(){ noise(.025,.07,0,3500,'bandpass'); },
+  glitch(){ noise(.12,.16,0,4000,'highpass'); tone(60,.1,'square',.08); },
+  done(){ tone(220,.6,'triangle',.14); tone(165,.9,'triangle',.14,.35); }
+};
+function startDrone(){
+  if(!canPlay() || drone) return;
+  const c = ac(), g = c.createGain(), f = c.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = 380;
+  g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.22, c.currentTime + 1.2);
+  const o1 = c.createOscillator(), o2 = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain();
+  o1.type = o2.type = 'sawtooth'; o1.frequency.value = 55; o2.frequency.value = 55.8;
+  lfo.frequency.value = .6; lg.gain.value = 140; lfo.connect(lg).connect(f.frequency);
+  o1.connect(f); o2.connect(f); f.connect(g).connect(MASTER);
+  [o1,o2,lfo].forEach(o=>o.start());
+  drone = {g, oscs:[o1,o2,lfo]};
+}
+function stopDrone(){
+  if(!drone) return;
+  const c = ac(), d = drone; drone = null;
+  d.g.gain.cancelScheduledValues(c.currentTime);
+  d.g.gain.setValueAtTime(d.g.gain.value, c.currentTime);
+  d.g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + .5);
+  d.oscs.forEach(o=>o.stop(c.currentTime + .55));
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  $('soundBtn').textContent = soundOn ? '🔊 Suara: Nyala' : '🔇 Suara: Mati';
+  if(!soundOn) stopDrone(); else { userActed = true; SFX.blip(); if($('noteModal').classList.contains('open')) startDrone(); }
+}
+function playStepSound(st, fwd){
+  if(!fwd){ SFX.blip(); return; }
+  if(st===1) SFX.login();
+  else if(st===2) SFX.powerDown();
+  else if(st===3){ SFX.boom(); SFX.alarm(); }
+  else if(st===4){ tone(98,1.2,'sawtooth',.14,0,73); tone(147,1.2,'sawtooth',.08,0,110); }
+  else if(st===5) SFX.reboot();
+  else if(st===6) SFX.alarm();
+}
+
+function render(s, animate){
+  clearAnims();
+  const prev = step;
+  step = Math.max(1, Math.min(TOTAL, s));
+  const d = STEPS[step-1];
+  const fwd = animate && step === prev + 1;
+
+  // Narrator
+  $('stepChip').textContent = `Langkah ${step} / ${TOTAL}`;
+  $('progFill').style.width = (step/TOTAL*100) + '%';
+  $('clock').textContent = d.time || '—';
+  $('clockUnit').innerHTML = d.time ? 'WIB' : '&nbsp;';
+  $('storyIcon').textContent = d.icon;
+  $('storyTitle').innerHTML = `<small>Langkah ${step}</small>${d.title}`;
+  $('sWhat').textContent = d.what;
+  const sb = $('storyBody'); sb.classList.remove('fade-in'); void sb.offsetWidth; sb.classList.add('fade-in');
+
+  // Flowchart
+  for(let i=1;i<=TOTAL;i++){
+    $('fc-'+i).classList.toggle('done', i < step);
+    $('fc-'+i).classList.toggle('active', i === step);
+  }
+
+  // Timeline
+  $('tlFill').style.height = (step >= 5 ? 100 : step >= 3 ? 60 : step >= 2 ? 20 : 0) + '%';
+  $('tl-1').className = 'tl-card' + (step===2?' active':step>2?' done':'');
+  $('tl-2').className = 'tl-card' + (step===3||step===4?' active':step>4?' done':'');
+  $('tl-3').className = 'tl-card' + (step===5?' active':step>5?' done':'');
+
+  // Actors
+  $('node-actor').className = 'actor-box' + (step===1?' active':' done');
+  $('actorSub').textContent = 'Akun administrator sah';
+  $('node-siem').className = 'actor-box' + (step===2?' active off':step>2?' off':'');
+  $('siemSub').textContent = step >= 2 ? 'Dinonaktifkan 03.05' : 'Aturan deteksi aktif';
+
+  $('arr-1').classList.toggle('active', step >= 2);
+  $('arr-2').classList.toggle('active', step >= 3);
+  $('arr-3').classList.toggle('active', step >= 5);
+
+  // Encryption zone
+  const enc = $('node-enc');
+  enc.classList.toggle('active', step >= 3);
+  $('encBadge').textContent = step >= 5 ? 'Semua Server Terkunci Setelah Reboot' : step >= 3 ? 'Enkripsi Massal (04.00)' : 'Sistem Normal';
+  if(step === 5 && fwd){
+    // reboot dulu, lalu semua kembali terkunci
+    setServers('reboot', false);
+    $('encBadge').textContent = 'Server Reboot Otomatis (04.40)';
+    later(()=>{
+      setServers('locked', true);
+      $('encBadge').textContent = 'Semua Server Terkunci Setelah Reboot';
+      $('rebootIcon').classList.remove('spinning');
+      enc.classList.remove('shake'); void enc.offsetWidth; enc.classList.add('shake');
+    }, 2600);
+  }
+  else if(step >= 3) setServers('locked', fwd && step===3);
+  else setServers('none', false);
+
+  if(step >= 4){
+    countTo($('cSrv'), 86, fwd && step===4 ? 1800 : 300);
+    countTo($('cDir'), 1420, fwd && step===4 ? 1800 : 300);
+  } else {
+    $('cSrv').textContent = '0'; $('cSrv').dataset.v = 0;
+    $('cDir').textContent = '0'; $('cDir').dataset.v = 0;
+  }
+  if(fwd && step===3){ enc.classList.remove('shake'); void enc.offsetWidth; enc.classList.add('shake'); alarm(); }
+  $('node-note').classList.toggle('active', step >= 4);
+
+  // Reboot
+  $('node-reboot').className = 'actor-box' + (step===5?' active':step>5?' done':'');
+  $('rebootIcon').classList.toggle('spinning', step === 5 && fwd);
+  $('ramBar').classList.toggle('wiped', step >= 5);
+  $('ramSub').textContent = step >= 5 ? 'RAM terhapus' : 'RAM utuh';
+
+  // Impact
+  $('node-impact').classList.toggle('active', step >= 6);
+  setImpacts(step >= 6, fwd && step===6);
+  if(fwd && step===6) alarm();
+
+  playStepSound(step, fwd);
+
+  // Glossary
+  document.querySelectorAll('.gloss-item').forEach(el=>el.classList.remove('highlight'));
+  d.gloss.forEach(g=>$(g).classList.add('highlight'));
+
+}
+
+function jumpTo(s){ stopPlay(); render(s, s === step + 1); }
+function nextStep(){ stopPlay(); if(step<TOTAL) render(step+1, true); }
+function prevStep(){ stopPlay(); if(step>1) render(step-1, false); }
+function resetSim(){ stopPlay(); render(1, false); }
+
+function startPlay(){
+  if(step >= TOTAL) render(1, false);
+  $('playBtn').textContent = '⏸ Jeda';
+  timer = setInterval(()=>{
+    if(step >= TOTAL){ stopPlay(); showToast('Simulasi selesai.'); SFX.done(); return; }
+    render(step+1, true);
+  }, speed===2 ? 3500 : 7000);
+}
+function stopPlay(){
+  if(timer){ clearInterval(timer); timer = null; }
+  $('playBtn').textContent = '▶ Putar Simulasi';
+}
+function togglePlay(){ timer ? stopPlay() : startPlay(); }
+
+const NOTE_TEXT = document.getElementById('ransomText').textContent;
+let typeTimer = null, cdTimer = null, cdEnd = null;
+function openNoteModal(){
+  stopPlay();
+  $('noteModal').classList.add('open');
+  SFX.glitch(); startDrone();
+  const card = document.querySelector('.ransom-card');
+  card.style.animation='none'; void card.offsetWidth; card.style.animation='';
+  const pre = $('ransomText');
+  pre.textContent = ''; pre.classList.add('typing');
+  let i = 0;
+  clearInterval(typeTimer);
+  typeTimer = setInterval(()=>{
+    i += 14;
+    if((i/14)%3===0) SFX.type();
+    pre.textContent = NOTE_TEXT.slice(0, i);
+    if(Math.random() < 0.06){ card.classList.remove('glitch'); void card.offsetWidth; card.classList.add('glitch'); SFX.glitch(); }
+    if(i >= NOTE_TEXT.length) finishTyping();
+  }, 16);
+}
+function finishTyping(){
+  clearInterval(typeTimer); typeTimer = null;
+  const pre = $('ransomText');
+  pre.textContent = NOTE_TEXT; pre.classList.remove('typing');
+}
+function startCountdown(){
+  if(!cdEnd) cdEnd = Date.now() + 24*3600*1000;
+  clearInterval(cdTimer);
+  const tick = ()=>{
+    const ms = Math.max(0, cdEnd - Date.now());
+    const h = Math.floor(ms/3600000), m = Math.floor(ms%3600000/60000), sec = Math.floor(ms%60000/1000);
+    $('countdown').textContent = [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':');
+  };
+  tick(); cdTimer = setInterval(tick, 1000);
+}
+function closeNoteModal(){
+  clearInterval(typeTimer); clearInterval(cdTimer);
+  $('noteModal').classList.remove('open');
+  stopDrone();
+}
+
+function showToast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function copyRansomText(){
+  const txt = NOTE_TEXT;
+  const done = ()=>showToast('Isi README_RESTORE.txt berhasil disalin.');
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ showToast('Gagal menyalin teks.'); }
+  document.body.removeChild(ta);
+}
+
+
+/* ---------- Tab & penjelasan orang awam ---------- */
+Object.assign(SFX,{ step(){ tone(520,.1,'triangle',.13); tone(780,.14,'triangle',.11,.08); }, bad(){ tone(160,.28,'square',.12); tone(120,.32,'square',.1,.14); }, whoosh(){ noise(.35,.14,0,1800,'bandpass'); } });
+const TOPICS=['siem','enc','note','ram','imp'];
+const TOPIC_OF=['siem','siem','enc','note','ram','imp'];
+let curTab='sim';
+function showTab(t){
+  curTab=t; $('pane-sim').hidden = t!=='sim'; $('pane-ex').hidden = t!=='ex';
+  $('tabBtn-sim').classList.toggle('on',t==='sim'); $('tabBtn-ex').classList.toggle('on',t==='ex');
+  if(t==='ex'){ stopPlay(); const cur=document.querySelector('.awam-topic.on'); openTopic(cur?cur.id.slice(4):'siem'); }
+  else TOPICS.forEach(stopTopic);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openTopic(t){
+  if(curTab!=='ex'){ curTab='ex'; $('pane-sim').hidden=true; $('pane-ex').hidden=false; $('tabBtn-sim').classList.remove('on'); $('tabBtn-ex').classList.add('on'); stopPlay(); }
+  TOPICS.forEach(id=>{ stopTopic(id); $('tab-'+id).classList.toggle('on',id===t); $('anav-'+id).classList.toggle('on',id===t); });
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(()=>playTopic(t),300);
+}
+const topicTimers={};
+function setStage(id,s){
+  $('t-'+id).dataset.stage=s;
+  $('tab-'+id).querySelectorAll('[data-at]').forEach(el=>{ const a=+el.dataset.at; el.classList.toggle('on',a<=s); el.classList.toggle('cur',a===s); });
+  if(HOOKS[id]) HOOKS[id](s);
+}
+function stopTopic(id){ (topicTimers[id]||[]).forEach(t=>{clearTimeout(t);clearInterval(t);}); topicTimers[id]=[]; }
+function tLater(id,fn,ms){ topicTimers[id].push(setTimeout(fn,ms)); }
+function tEvery(id,fn,ms){ const t=setInterval(fn,ms); topicTimers[id].push(t); return t; }
+function playTopic(id){
+  stopTopic(id); setStage(id,0);
+  const max=+$('t-'+id).dataset.max, gap=2300;
+  for(let s=1;s<=max;s++) tLater(id,()=>{ setStage(id,s); s===max ? SFX.bad() : SFX.step(); },400+(s-1)*gap);
+}
+const scr='A9F#X2$Q7@K!Z0';
+const HOOKS={
+  siem(s){
+    ['r1','r2','r3'].forEach(r=>$(r).classList.toggle('off', s>=3));
+    if(s===3) ['r1','r2','r3'].forEach((r,i)=>{ $(r).classList.remove('off'); tLater('siem',()=>{ $(r).classList.add('off'); SFX.lock(); },300+i*450); });
+    $('siemBox').classList.toggle('red', s>=3);
+    $('siemOut').classList.toggle('on', s>=1 && s<3); $('siemOut').style.opacity = s>=3 ? .25 : 1;
+    $('bell').textContent = s>=3 ? '🔕' : '🔔';
+    $('bell').classList.toggle('ring', s===1);
+    $('socTxt').textContent = s>=4 ? 'tidak ada peringatan 😴' : 'menerima peringatan';
+    $('socBox').classList.toggle('red', s>=4);
+    if(s===1) SFX.alarm && tone(1300,.08,'sine',.1);
+  },
+  enc(s){
+    for(let i=0;i<4;i++){
+      const b=$('fb'+i), c=b.querySelector('code');
+      b.classList.remove('scr','lk');
+      if(s<3) c.textContent=c.dataset.ok;
+      if(s===3){ tLater('enc',()=>{ b.classList.add('scr'); let n=0; const iv=tEvery('enc',()=>{ c.textContent=Array.from({length:8},()=>scr[Math.floor(Math.random()*scr.length)]).join(''); if(++n>10){ clearInterval(iv); c.textContent='▓▓▓▓▓▓▓▓'; } },70); SFX.type(); }, i*350); }
+      if(s>=4){ c.textContent='▓▓▓▓▓▓▓▓'; b.classList.add('scr'); tLater('enc',()=>{ b.classList.add('lk'); if(s===4) SFX.lock(); }, s===4? i*300 : 0); }
+    }
+  },
+  note(s){
+    const d=[...document.querySelectorAll('#dirGrid .dir')];
+    if(s<1){ d.forEach(x=>x.classList.remove('noted')); $('dirCount').textContent='0'; $('srvCount').textContent='0'; }
+    if(s===1){ d.slice(0,3).forEach((x,i)=>tLater('note',()=>{ x.classList.add('noted'); SFX.type(); },i*300)); }
+    if(s===2){ d.forEach((x,i)=>tLater('note',()=>{ x.classList.add('noted'); },i*70)); }
+    if(s>=2){ let n=0; if(s===2){ const iv=tEvery('note',()=>{ n=Math.min(1420,n+71); $('dirCount').textContent=n.toLocaleString('id-ID'); $('srvCount').textContent=Math.round(n/1420*86); if(n>=1420) clearInterval(iv); },90); } }
+    if(s>=3){ d.forEach(x=>x.classList.add('noted')); $('dirCount').textContent='1.420'; $('srvCount').textContent='86'; }
+  },
+  ram(s){
+    ['cl1','cl2','cl3'].forEach((c,i)=>{ $(c).classList.remove('gone'); if(s>=3){ if(s===3) tLater('ram',()=>$(c).classList.add('gone'),i*400); else $(c).classList.add('gone'); } });
+    $('ramSpin').classList.toggle('on', s===2);
+    $('ramScreen').classList.toggle('black', s===2);
+    $('ramScreen').textContent = s>=5 ? '🔒 ENCRYPTED' : s>=3 ? '● SYSTEM RESTARTED' : '● SYSTEM RUNNING';
+    $('ramState').textContent = s===2 ? 'reboot otomatis 04.40 WIB' : s>=3 ? 'menyala kembali' : 'menyala';
+    if(s===2) SFX.reboot();
+  },
+  imp(s){
+    const ok = s<2;
+    $('tw1').classList.toggle('on', s>=1); $('tw2').classList.toggle('on', s===1);
+    $('tw1').classList.toggle('ok', ok); $('tw2').classList.toggle('ok', ok);
+    $('tSw').classList.toggle('red', s>=2); $('tCore').classList.toggle('red', s>=2);
+    $('tSwTxt').textContent = s>=2 ? '🔒 terkunci' : 'meneruskan'; $('tCoreTxt').textContent = s>=2 ? '🔒 terkunci' : 'mencatat';
+    $('txOk').style.display = s>=2 ? 'none' : '';
+    for(let i=0;i<5;i++){ const c=$('ch'+i); c.classList.remove('down'); c.querySelector('.st').textContent='NORMAL'; }
+    if(s>=4){ for(let i=0;i<5;i++){ const c=$('ch'+i); const f=()=>{ c.classList.add('down'); c.querySelector('.st').textContent='GANGGUAN'; if(s===4) SFX.down(); }; s===4 ? tLater('imp',f,i*400) : f(); } }
+    $('queue').textContent = s>=5 ? '😟😟😟😟😟😟😟😟' : '';
+    if(s===2) SFX.lock();
+  }
+};
+TOPICS.forEach(id=>{ topicTimers[id]=[]; setStage(id,0); });
+
+document.addEventListener('keydown', e=>{
+  if($('noteModal').classList.contains('open')){ if(e.key==='Escape') closeNoteModal(); return; }
+  if(e.target.tagName === 'BUTTON' && e.key === ' ') return;
+  if(curTab !== 'sim') return;
+  if(e.key === 'ArrowRight'){ e.preventDefault(); nextStep(); }
+  else if(e.key === 'ArrowLeft'){ e.preventDefault(); prevStep(); }
+  else if(e.key === ' '){ e.preventDefault(); togglePlay(); }
+  else if(e.key === 'm' || e.key === 'M'){ toggleSound(); }
+});
+
+render(1, false);
+</script>
+</body>
+</html>

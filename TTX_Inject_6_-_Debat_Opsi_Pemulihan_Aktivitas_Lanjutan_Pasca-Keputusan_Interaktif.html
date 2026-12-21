@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BNI TTX — Inject 6: Debat Opsi Pemulihan &amp; Aktivitas Lanjutan Pasca-Keputusan (Interaktif)</title>
+<style>
+:root{
+  --bg:#eef3f8;--surface:#ffffff;--surface-alt:#f4f8fc;--border:#cddbe8;
+  --navy:#082747;--blue:#124b78;--blue-light:#2877ad;--teal:#0c5e6e;--teal-soft:#e3f3f6;
+  --red:#c92d3a;--red-soft:#fdebed;--orange:#d95b12;--orange-soft:#fff3eb;
+  --green:#248358;--green-soft:#e8f6ef;--amber:#d69324;--amber-soft:#fff8e8;
+  --ink:#16304a;--muted:#5a7086;--shadow:0 8px 24px rgba(8,39,71,.09);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body.dark{
+  --bg:#0b1320;--surface:#132033;--surface-alt:#18283f;--border:#273b56;
+  --navy:#e8f1fa;--blue:#3c8cc7;--blue-light:#5ba4db;--teal:#2a8ca0;--teal-soft:#12303a;
+  --red:#e4505c;--red-soft:#351920;--orange:#f07a32;--orange-soft:#332116;
+  --green:#45b88d;--green-soft:#163026;--amber:#e6b65c;--amber-soft:#332814;
+  --ink:#dce7f2;--muted:#8fa5bd;--shadow:0 8px 26px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Arial,Helvetica,sans-serif;transition:background .25s,color .25s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+header{background:linear-gradient(110deg,#061d35,#124b78 70%,#195c90);color:#fff;padding:14px clamp(16px,3.5vw,38px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 4px 16px rgba(6,29,53,.22)}
+.title-wrap h1{margin:0;font-size:clamp(18px,2.4vw,24px)}
+.title-wrap p{margin:3px 0 0;font-size:12.5px;opacity:.88}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bni-logo{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:20px}
+.bni-mark{background:#f15a24;color:#fff;padding:3px 9px;border-radius:6px;font-size:14px}
+.pill-red{background:#c92d3a;color:#fff;padding:5px 11px;border-radius:7px;font-weight:800;font-size:12px;letter-spacing:.5px}
+.btn-top{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
+.btn-top:hover{background:rgba(255,255,255,.26)}
+
+main{max-width:1320px;margin:16px auto 36px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+
+/* Controls */
+.controls{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--shadow);position:sticky;top:8px;z-index:50}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer;background:var(--blue);color:#fff;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.play{background:var(--red);min-width:150px}
+.btn.secondary{background:var(--surface-alt);color:var(--ink);border:1px solid var(--border)}
+.btn.active-spd{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+.progress{flex:1 1 200px;min-width:160px;height:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--orange),var(--teal));transition:width .5s ease}
+.status-chip{font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border);color:var(--navy);font-variant-numeric:tabular-nums}
+.kbd-hint{font-size:11px;color:var(--muted)}
+.kbd-hint kbd{font-family:var(--mono);background:var(--surface-alt);border:1px solid var(--border);border-radius:4px;padding:0 5px}
+
+/* Fact panel */
+.story{display:grid;grid-template-columns:160px 1fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.story-clock{background:linear-gradient(160deg,#061d35,#124b78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;text-align:center;gap:3px}
+.story-clock .lbl{font-size:10.5px;letter-spacing:1px;opacity:.75;text-transform:uppercase}
+.story-clock .time.long{font-size:20px}
+.story-clock .time{font:800 30px/1.05 var(--mono);font-variant-numeric:tabular-nums}
+.story-clock .stepbig{font-size:40px;line-height:1;margin-top:6px}
+.story-body{padding:16px 20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.story-title{margin:0;font-size:clamp(17px,2vw,21px);color:var(--navy)}
+.story-title small{display:block;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--red);text-transform:uppercase;margin-bottom:2px}
+.fact{border-radius:10px;padding:11px 14px;border:1px solid var(--border);background:var(--surface-alt)}
+.fact h4{margin:0 0 4px;font-size:12px;color:var(--blue-light)}
+.fact p{margin:0;font-size:14.5px}
+.fade-in{animation:fadeIn .45s ease}
+
+/* Board */
+.board{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}
+.left-col,.right-col{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.panel-head{background:linear-gradient(90deg,#082747,#124b78);color:#fff;padding:10px 15px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-head .replay{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:7px;padding:4px 10px;font-weight:700;font-size:11.5px;cursor:pointer}
+.panel-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+
+/* Timeline */
+.tl-wrap{position:relative;display:flex;flex-direction:column;gap:12px;padding-left:22px}
+.tl-line{position:absolute;left:7px;top:16px;bottom:16px;width:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.tl-line-fill{width:100%;height:0;background:linear-gradient(180deg,var(--red),var(--blue-light));transition:height .6s}
+.tl-card{position:relative;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:11px;padding:10px 12px;opacity:.55;transition:all .3s}
+.tl-card::before{content:'';position:absolute;left:-21px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--border)}
+.tl-card.active{opacity:1;border-color:var(--red);background:var(--red-soft);transform:translateX(3px)}
+.tl-card.active::before{border-color:var(--red);background:var(--red);animation:pulseDot 1.2s infinite}
+.tl-card.done{opacity:1}.tl-card.done::before{border-color:var(--blue-light);background:var(--blue-light)}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(201,45,58,.55)}100%{box-shadow:0 0 0 10px rgba(201,45,58,0)}}
+.tl-time{font-weight:800;font-size:14px;color:var(--navy);margin-bottom:3px;font-family:var(--mono)}
+.tl-card.active .tl-time{color:var(--red)}
+.tl-desc{font-size:12.5px;margin:0;line-height:1.4}
+
+/* Meeting */
+.meeting{position:relative;height:228px;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.table{position:absolute;left:50%;top:50%;width:120px;height:70px;margin:-35px 0 0 -60px;border-radius:50%;background:linear-gradient(160deg,#8b5e3c,#6b4423);box-shadow:0 6px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:800;text-align:center;line-height:1.2}
+.table span{opacity:0;transition:opacity .4s}
+.meeting.go .table span{opacity:1;transition-delay:2.2s}
+.seat{position:absolute;width:62px;text-align:center;transition:all .7s cubic-bezier(.3,1.3,.5,1);opacity:0}
+.seat .av{width:40px;height:40px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 11px var(--mono);color:#fff;background:var(--navy);box-shadow:0 3px 8px rgba(0,0,0,.2)}
+body.dark .seat .av{background:#2d6ca2}
+.seat small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.15}
+.seat.rd .av{background:var(--red)}
+.seat.rd{left:calc(50% - 31px);top:4px;opacity:1}
+.meeting.go .seat.rd .av{animation:bob 1.4s ease-in-out infinite}
+.seat.rc{left:-70px;top:80px}.seat.crt{left:calc(50% - 31px);top:230px}.seat.etf{right:-70px;top:80px}
+.meeting.go .seat.rc{left:14px;opacity:1;transition-delay:.4s}
+.meeting.go .seat.crt{top:150px;opacity:1;transition-delay:.9s}
+.meeting.go .seat.etf{right:14px;opacity:1;transition-delay:1.4s}
+.bubble{position:absolute;left:calc(50% + 26px);top:4px;background:var(--surface);border:1.5px solid var(--red);border-radius:10px 10px 10px 2px;padding:3px 8px;font-size:10px;font-weight:800;color:var(--red);opacity:0}
+.meeting.go .bubble{animation:pop .4s ease forwards 2.4s}
+.role-list{display:flex;flex-direction:column;gap:7px}
+.role-item{display:flex;gap:10px;align-items:center;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:7px 10px}
+.role-badge{min-width:44px;height:26px;border-radius:7px;background:var(--navy);color:var(--surface);font-weight:900;font-size:11.5px;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+body.dark .role-badge{background:#2d6ca2;color:#fff}
+.role-item.rd .role-badge{background:var(--red);color:#fff}
+.role-info b{display:block;font-size:12.5px;color:var(--navy);line-height:1.25}
+.role-info small{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+
+/* Glossary */
+.gloss-item{display:flex;gap:10px;align-items:flex-start;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:8px 10px;transition:all .3s}
+.gloss-item.highlight{border-color:var(--red);background:var(--red-soft);transform:translateX(3px)}
+.gloss-icon{font-size:17px;line-height:1.2}
+.gloss-item b{display:block;font-size:12.5px;color:var(--navy)}
+.gloss-item small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
+
+/* Option cards */
+.options-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.opt-card{background:var(--surface);border:2px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:all .35s ease;position:relative}
+.opt-card.dim{opacity:.45;filter:saturate(.6)}
+.opt-card.focus{transform:translateY(-4px);opacity:1;filter:none}
+.opt-a.focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(201,45,58,.2),var(--shadow)}
+.opt-b.focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(217,91,18,.2),var(--shadow)}
+.opt-c.focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(12,94,110,.25),var(--shadow)}
+.opt-card.selected::after{content:'✓ RINGKASAN';position:absolute;top:6px;left:50%;margin-left:-55px;width:110px;text-align:center;font:900 11px var(--mono);letter-spacing:1px;color:#16304a;background:#fff;padding:3px 0;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:pop .4s ease}
+.opt-top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:800;font-size:13px}
+.opt-a .opt-top{background:var(--red)}.opt-b .opt-top{background:var(--orange)}.opt-c .opt-top{background:var(--teal)}
+.opt-pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#16304a}
+.opt-body{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.opt-title-row{display:flex;align-items:center;gap:10px}
+.opt-letter{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.opt-a .opt-letter{background:var(--red)}.opt-b .opt-letter{background:var(--orange)}.opt-c .opt-letter{background:var(--teal)}
+.opt-title{font-weight:800;font-size:13.5px;color:var(--navy);line-height:1.28}
+.pc-box{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:9px;font-size:12px;line-height:1.38;opacity:.9}
+.pc-box.pro{background:var(--green-soft);border:1px solid rgba(36,131,88,.25)}
+.pc-box.con{background:var(--red-soft);border:1px solid rgba(201,45,58,.25)}
+.pc-icon{width:20px;height:20px;border-radius:50%;color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.pc-box.pro .pc-icon{background:var(--green)}.pc-box.con .pc-icon{background:var(--red)}
+.opt-card.focus .pc-box{animation:fadeIn .4s ease both}
+.opt-card.focus .pc-box.con{animation-delay:.2s}
+.opt-foot{background:linear-gradient(135deg,#082747,#0e3a63);color:#fff;padding:10px 12px;font-size:12px;line-height:1.4}
+.opt-a .opt-foot{border-top:2px solid var(--red)}.opt-b .opt-foot{border-top:2px solid var(--orange)}.opt-c .opt-foot{border-top:2px solid var(--teal)}
+.card-btns{display:flex;gap:6px;margin:10px 12px 12px}
+.choose-btn,.watch-btn{flex:1;padding:7px 8px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-alt);color:var(--navy);font-weight:800;font-size:11.5px;cursor:pointer;transition:all .2s}
+.watch-btn{flex:0 0 auto}
+.opt-card.selected .choose-btn{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+
+/* Scenes */
+.scene{position:relative;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:10px;min-height:158px;overflow:hidden}
+.sc-row{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;gap:4px}
+.sbox{background:var(--surface);border:1.5px solid var(--border);border-radius:9px;padding:6px 4px;text-align:center;font-size:10.5px;font-weight:700;color:var(--navy);position:relative;min-height:62px;display:flex;flex-direction:column;justify-content:center;transition:all .4s}
+.sbox .e{font-size:22px;line-height:1.1}
+.sbox .t{font-size:13px;letter-spacing:2px}
+.sbox small{font-size:9.5px;color:var(--muted);font-weight:700}
+.wire{position:relative;height:3px;background:var(--border);border-radius:9px}
+.wire i{position:absolute;top:-3.5px;left:0;width:10px;height:10px;border-radius:50%;background:var(--blue-light);opacity:0}
+.sc-note{margin-top:8px;font-size:10.5px;font-weight:800;text-align:center;border-radius:7px;padding:4px;opacity:0}
+/* Scene A */
+#scA .srv .t{opacity:0}
+#scA.play .wire i{animation:travel .8s linear 2 .2s}
+#scA.play .srv{animation:goGreen .3s forwards 1s, goRed .4s forwards 2.6s}
+#scA.play .srv .t{animation:pop .4s forwards 2.6s, wiggle 1.2s ease-in-out infinite 3s}
+#scA .ok{color:var(--green)}
+#scA .atk{display:flex;align-items:center;gap:6px;margin-top:8px;opacity:0}
+#scA .atk .line{flex:1;height:3px;background:var(--red);position:relative}
+#scA .atk .line i{position:absolute;top:-3.5px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+#scA.play .atk{animation:fadeIn .4s forwards 3.3s}
+#scA.play .atk .line i{animation:travel 1s linear infinite 3.5s}
+#scA .n1{background:var(--green-soft);color:var(--green)}
+#scA.play .n1{animation:fadeIn .3s forwards 1.1s, hide .2s forwards 2.5s}
+@keyframes hide{to{opacity:0;height:0;padding:0;margin:0}}
+@keyframes goGreen{to{border-color:var(--green);background:var(--green-soft)}}
+@keyframes goRed{to{border-color:var(--red);background:var(--red-soft)}}
+/* Scene B */
+#scB.play .wire i{animation:travel .9s linear 2 .2s}
+#scB.play .srv{animation:goGreen .3s forwards 1.2s}
+.gapbar{margin-top:8px}
+.gap-labels{display:flex;justify-content:space-between;font:700 9.5px var(--mono);color:var(--muted)}
+.gap-track{position:relative;height:18px;border-radius:6px;background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.gap-track .have{position:absolute;left:0;top:0;bottom:0;width:22%;background:var(--green);opacity:.75}
+.gap-track .hole{position:absolute;left:22%;right:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--red-soft) 0 6px,rgba(201,45,58,.25) 6px 12px);opacity:0;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;color:var(--red)}
+.gap-track .fill{position:absolute;left:22%;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,rgba(214,147,36,.75) 0 8px,rgba(214,147,36,.5) 8px 16px)}
+#scB.play .hole{animation:fadeIn .4s forwards 1.8s}
+#scB.play .fill{animation:fillGap 3.2s ease-in-out forwards 3.4s}
+@keyframes fillGap{to{width:78%}}
+.srcs{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.srcs span{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:99px;border:1px solid var(--amber);color:var(--amber);background:var(--amber-soft);opacity:0}
+#scB.play .srcs span{animation:pop .4s forwards;animation-delay:calc(2.6s + var(--i)*.3s)}
+#scB.play .srcs span{animation:pop .4s forwards, bob 1s ease-in-out infinite;animation-delay:calc(2.6s + var(--i)*.3s), calc(3.2s + var(--i)*.3s)}
+/* Scene C */
+.build{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;gap:4px}
+.stack{display:flex;flex-direction:column-reverse;gap:3px;min-height:72px;justify-content:flex-start;background:var(--surface);border:1.5px dashed var(--border);border-radius:9px;padding:5px}
+.layer{font-size:9.5px;font-weight:800;text-align:center;border-radius:5px;padding:3px;color:#fff;background:var(--teal);opacity:0;transform:translateY(-14px)}
+.layer.data{background:var(--blue-light)}
+#scC.play .layer{animation:drop .45s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(.8s + var(--i)*1.3s)}
+@keyframes drop{to{opacity:1;transform:none}}
+#scC.play .stack{animation:stackOk .4s forwards 5.4s}
+@keyframes stackOk{to{border-style:solid;border-color:var(--green);background:var(--green-soft)}}
+.slowbar{margin-top:8px;height:8px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.slowbar i{display:block;height:100%;width:0;background:var(--teal)}
+#scC.play .slowbar i{animation:slow 5.2s linear forwards .4s}
+@keyframes slow{to{width:100%}}
+.waiters{display:flex;justify-content:center;gap:10px;margin-top:6px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.waiters span{display:flex;align-items:center;gap:3px}
+.dots::after{content:'';display:inline-block;width:14px;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+#scC .hg{display:inline-block}
+#scC.play .hg{animation:spin 2s linear infinite}
+
+/* Race */
+.race{display:flex;flex-direction:column;gap:10px}
+.lane{display:grid;grid-template-columns:78px 1fr 190px;gap:10px;align-items:center}
+.lane-name{font-weight:900;font-size:13px;color:#fff;border-radius:8px;padding:6px 8px;text-align:center}
+.lane.a .lane-name{background:var(--red)}.lane.b .lane-name{background:var(--orange)}.lane.c .lane-name{background:var(--teal)}
+.track{position:relative;height:30px;border-radius:99px;background:repeating-linear-gradient(90deg,var(--surface-alt) 0 18px,var(--surface) 18px 36px);border:1px solid var(--border)}
+.track::after{content:'🏁';position:absolute;right:4px;top:3px;font-size:16px}
+.runner{position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--surface);border:2px solid var(--border);transition:left linear}
+.lane.a .runner{border-color:var(--red)}.lane.b .runner{border-color:var(--orange)}.lane.c .runner{border-color:var(--teal)}
+.result{font-size:11.5px;font-weight:800;border-radius:8px;padding:6px 8px;opacity:0;transform:scale(.8);transition:all .35s}
+.result.show{opacity:1;transform:none}
+.lane.a .result{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+.lane.b .result{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber)}
+.lane.c .result{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+.race-axis{display:grid;grid-template-columns:78px 1fr 190px;gap:10px;font-size:10.5px;color:var(--muted);font-weight:700}
+.race-axis div:nth-child(2){display:flex;justify-content:space-between}
+.illu{font:700 9.5px var(--mono);color:var(--amber);border:1px solid var(--amber);border-radius:99px;padding:1px 7px}
+.criteria{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.crit{background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;font-size:12px;font-weight:800;color:var(--navy);opacity:.4;transition:all .3s}
+.crit .e{display:block;font-size:20px}
+.crit.on{opacity:1;border-color:var(--blue-light);animation:pop .4s ease}
+
+/* Focus */
+.focus-banner{background:var(--red-soft);border:1.5px solid rgba(201,45,58,.32);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:var(--shadow);transition:all .3s}
+.focus-banner.active{border-color:var(--red);animation:focusPulse 1.6s ease-in-out infinite}
+@keyframes focusPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,45,58,.35)}50%{box-shadow:0 0 0 10px rgba(201,45,58,0)}}
+.focus-left{display:flex;align-items:center;gap:10px;padding-right:16px;border-right:2px solid rgba(201,45,58,.25);min-width:200px}
+.focus-left .e{font-size:30px;display:inline-block}
+.focus-banner.active .focus-left .e{animation:wiggle 1.2s ease-in-out infinite}
+.focus-left h2{margin:0;font-size:18px;color:var(--red)}
+.focus-right{flex:1;min-width:240px}
+.focus-right b{display:block;font-size:14.5px;color:var(--navy);margin-bottom:3px}
+.focus-right p{margin:0;font-size:12.5px;line-height:1.45}
+
+/* Summary */
+.summary-box{display:none;background:var(--surface);border:2px solid var(--blue-light);border-radius:12px;padding:13px 16px;box-shadow:var(--shadow)}
+.summary-box.show{display:block;animation:fadeIn .3s ease}
+.summary-box.A{border-color:var(--red)}.summary-box.B{border-color:var(--orange)}.summary-box.C{border-color:var(--teal)}
+.summary-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.summary-head b{font-size:14px;color:var(--navy)}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.sum-item{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:8px 10px;animation:fadeIn .35s ease both}
+.sum-item:nth-child(2){animation-delay:.1s}.sum-item:nth-child(3){animation-delay:.2s}
+.sum-item small{display:block;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.sum-item span{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin-top:2px}
+
+.toast{position:fixed;bottom:20px;right:20px;background:#082747;color:#fff;padding:11px 16px;border-radius:9px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s;z-index:300}
+.toast.show{opacity:1;transform:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0}
+
+@media(max-width:1180px){.board{grid-template-columns:1fr}.options-grid{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.story{grid-template-columns:1fr}.controls{position:static}.lane,.race-axis{grid-template-columns:60px 1fr}.result{grid-column:1/-1}.race-axis div:nth-child(3){display:none}.criteria{grid-template-columns:repeat(2,1fr)}.focus-left{border-right:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.controls,.btn-top,.toast,.card-btns,.replay{display:none!important}body{background:#fff;color:#000}.panel,.opt-card,.focus-banner,.story{box-shadow:none;break-inside:avoid}.opt-card.dim{opacity:1;filter:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-wrap">
+    <h1>Debat Opsi Pemulihan &amp; Aktivitas Lanjutan Pasca-Keputusan</h1>
+    <p>Table Top Exercise (TTX) · Inject 6 · Minggu, 20 Desember 2026 (Pukul 14.00 – 15.00 WIB)</p>
+  </div>
+  <div class="header-right">
+    <div class="bni-logo"><span class="bni-mark">TTX</span> BNI</div>
+    <span class="pill-red">INJECT 6</span>
+    <button type="button" class="btn-top" id="themeBtn" onclick="toggleTheme()">🌙 Mode Gelap</button>
+  </div>
+</header>
+
+<main>
+  <section class="controls">
+    <div class="btn-row">
+      <button type="button" class="btn play" id="playBtn" onclick="togglePlay()">▶ Putar Simulasi</button>
+      <button type="button" class="btn secondary" onclick="prevStep()">◀ Sebelumnya</button>
+      <button type="button" class="btn secondary" onclick="nextStep()">Berikutnya ▶</button>
+      <button type="button" class="btn secondary" onclick="resetSim()">↺ Ulangi</button>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progFill"></div></div>
+    <div class="btn-row">
+      <button type="button" class="btn secondary active-spd" id="spd1" onclick="setSpeed(1)">Pelan</button>
+      <button type="button" class="btn secondary" id="spd2" onclick="setSpeed(2)">Cepat</button>
+      <button type="button" class="btn secondary" id="soundBtn" onclick="toggleSound()" title="Tombol M">🔊 Suara: Nyala</button>
+      <span class="status-chip" id="stepChip">Langkah 1 / 5</span>
+    </div>
+    <div class="kbd-hint">Pintasan: <kbd>Spasi</kbd> putar/jeda · <kbd>←</kbd> <kbd>→</kbd> langkah · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ringkasan A/B/C · <kbd>M</kbd> suara</div>
+  </section>
+
+  <section class="story" aria-live="polite">
+    <div class="story-clock">
+      <div class="lbl" id="clockTop">Pukul</div>
+      <div class="time" id="clock">14.00</div>
+      <div class="lbl">WIB</div>
+      <div class="stepbig" id="storyIcon">👥</div>
+    </div>
+    <div class="story-body" id="storyBody">
+      <h2 class="story-title" id="storyTitle"><small>Langkah 1</small>…</h2>
+      <div class="fact"><h4>📌 Fakta</h4><p id="sFact"></p></div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="left-col">
+      <div class="panel">
+        <div class="panel-head">📅 Linimasa Kejadian</div>
+        <div class="panel-body">
+          <div class="tl-wrap">
+            <div class="tl-line"><div class="tl-line-fill" id="tlFill"></div></div>
+            <div class="tl-card" id="tl-1"><div class="tl-time">14.00 WIB</div><p class="tl-desc">Recovery Director (RD) mengumpulkan RC, CRT, dan ETF untuk membahas 3 opsi pemulihan.</p></div>
+            <div class="tl-card" id="tl-2"><div class="tl-time">14.00 – 15.00 WIB</div><p class="tl-desc">Pembahasan 3 opsi pemulihan: A (restore titik terbaru), B (restore arsip akhir September), dan C (bangun ulang dari golden image).</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">👥 Rapat Recovery <button type="button" class="replay" onclick="playMeeting()">↻ Ulangi</button></div>
+        <div class="panel-body">
+          <div class="meeting" id="meeting">
+            <div class="table"><span>Rapat<br>Opsi Pemulihan</span></div>
+            <div class="seat rd"><div class="av">RD</div><small>Recovery Director</small></div>
+            <div class="seat rc"><div class="av">RC</div><small>Recovery Coordinator</small></div>
+            <div class="seat crt"><div class="av">CRT</div><small>Core Recovery Team</small></div>
+            <div class="seat etf"><div class="av">ETF</div><small>Emergency Task Force</small></div>
+            <div class="bubble">3 opsi?</div>
+          </div>
+          <div class="role-list">
+            <div class="role-item rd"><div class="role-badge">RD</div><div class="role-info"><b>Recovery Director</b><small>Pengambil keputusan / penanggung jawab pemulihan</small></div></div>
+            <div class="role-item"><div class="role-badge">RC</div><div class="role-info"><b>Recovery Coordinator</b><small>Pengoordinasi rencana &amp; eksekusi</small></div></div>
+            <div class="role-item"><div class="role-badge">CRT</div><div class="role-info"><b>Core Recovery Team</b><small>Tim teknis pemulihan sistem</small></div></div>
+            <div class="role-item"><div class="role-badge">ETF</div><div class="role-info"><b>Emergency Task Force</b><small>Tim lintas fungsi: operasional, risiko, kepatuhan, komunikasi, dll.</small></div></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted)"><span class="illu">ilustrasi</span> Uraian peran adalah penjelasan umum, bukan dari naskah.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">📖 Keterangan Istilah</div>
+        <div class="panel-body">
+          <div class="gloss-item" id="gl-restore"><div class="gloss-icon">💾</div><div><b>Restore</b><small>Mengembalikan sistem dan data dari salinan cadangan (backup).</small></div></div>
+          <div class="gloss-item" id="gl-golden"><div class="gloss-icon">🧩</div><div><b>Golden Image</b><small>Template sistem standar yang bersih dan terverifikasi, dipakai untuk membangun ulang server dari awal.</small></div></div>
+          <div class="gloss-item" id="gl-rekon"><div class="gloss-icon">🧾</div><div><b>Rekonstruksi Data</b><small>Menyusun kembali data yang hilang dari sumber lain di luar backup.</small></div></div>
+          <div class="gloss-item" id="gl-settle"><div class="gloss-icon">🏦</div><div><b>Settlement</b><small>Proses penyelesaian transaksi antarbank/antarpihak; catatannya bisa menjadi sumber rekonstruksi.</small></div></div>
+          <div class="gloss-item" id="gl-reinf"><div class="gloss-icon">🦠</div><div><b>Re-infection</b><small>Sistem kembali terinfeksi karena ancaman lama ikut dipulihkan.</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="panel">
+        <div class="panel-head">⚙️ Tiga Opsi Pemulihan yang Dibahas</div>
+        <div class="panel-body">
+          <div class="options-grid">
+            <!-- A -->
+            <article class="opt-card opt-a" id="card-A">
+              <div class="opt-top"><span>Opsi A</span><span class="opt-pill">⚡ Tercepat</span></div>
+              <div class="opt-body">
+                <div class="opt-title-row"><div class="opt-letter">A</div><div class="opt-title">Restore dari titik terbaru</div></div>
+                <div class="scene" id="scA">
+                  <div class="sc-row">
+                    <div class="sbox"><span class="e">💾</span>Backup terbaru<span class="t">🕸️👤</span></div>
+                    <div class="wire"><i></i></div>
+                    <div class="sbox srv"><span class="e">🖥️</span>Server<span class="t">🕸️👤</span></div>
+                  </div>
+                  <div class="sc-note n1">✓ Layanan cepat pulih</div>
+                  <div class="atk"><span style="font-size:20px">🕵️</span><div class="line"><i></i></div><span style="font-size:10.5px;font-weight:800;color:var(--red)">akses penyerang kembali</span></div>
+                </div>
+                <div class="pc-box pro"><span class="pc-icon">+</span><span>Tercepat.</span></div>
+                <div class="pc-box con"><span class="pc-icon">−</span><span>Hampir pasti mengembalikan akun dan webshell milik penyerang.</span></div>
+              </div>
+              <div class="opt-foot">Pilihan A: tercepat, tetapi hampir pasti mengembalikan akun dan webshell milik penyerang.</div>
+              <div class="card-btns"><button type="button" class="watch-btn" onclick="playScene('A')">▶ Animasi</button><button type="button" class="choose-btn" onclick="selectOption('A')">Lihat Ringkasan A</button></div>
+            </article>
+            <!-- B -->
+            <article class="opt-card opt-b" id="card-B">
+              <div class="opt-top"><span>Opsi B</span><span class="opt-pill">✨ Bersih</span></div>
+              <div class="opt-body">
+                <div class="opt-title-row"><div class="opt-letter">B</div><div class="opt-title">Restore dari arsip akhir September (terverifikasi bersih)</div></div>
+                <div class="scene" id="scB">
+                  <div class="sc-row">
+                    <div class="sbox"><span class="e">📦</span>Arsip akhir Sept<small style="color:var(--green)">✓ bersih</small></div>
+                    <div class="wire"><i></i></div>
+                    <div class="sbox srv"><span class="e">🖥️</span>Server<small>bersih</small></div>
+                  </div>
+                  <div class="gapbar">
+                    <div class="gap-labels"><span>Sept</span><span>Okt</span><span>Nov</span><span>Des</span></div>
+                    <div class="gap-track"><div class="have"></div><div class="hole">±12 minggu kosong</div><div class="fill"></div></div>
+                  </div>
+                  <div class="srcs"><span style="--i:0">🔁 Switching</span><span style="--i:1">🏦 Settlement</span><span style="--i:2">🤝 Data mitra</span></div>
+                </div>
+                <div class="pc-box pro"><span class="pc-icon">+</span><span>Bersih — arsip akhir September telah terverifikasi bersih.</span></div>
+                <div class="pc-box con"><span class="pc-icon">−</span><span>Menyisakan kekosongan data transaksi sekitar 12 minggu.</span></div>
+              </div>
+              <div class="opt-foot">Pilihan B: bersih, tetapi kekosongan data transaksi sekitar 12 minggu harus direkonstruksi dari sumber lain (switching, settlement, data mitra).</div>
+              <div class="card-btns"><button type="button" class="watch-btn" onclick="playScene('B')">▶ Animasi</button><button type="button" class="choose-btn" onclick="selectOption('B')">Lihat Ringkasan B</button></div>
+            </article>
+            <!-- C -->
+            <article class="opt-card opt-c" id="card-C">
+              <div class="opt-top"><span>Opsi C</span><span class="opt-pill">🛡️ Paling Aman</span></div>
+              <div class="opt-body">
+                <div class="opt-title-row"><div class="opt-letter">C</div><div class="opt-title">Bangun ulang dari golden image, lalu pulihkan data</div></div>
+                <div class="scene" id="scC">
+                  <div class="build">
+                    <div class="sbox"><span class="e">🧩</span>Golden image<small style="color:var(--green)">✓ bersih</small></div>
+                    <div class="wire"><i></i></div>
+                    <div class="stack">
+                      <div class="layer" style="--i:0">Sistem dasar</div>
+                      <div class="layer" style="--i:1">Aplikasi</div>
+                      <div class="layer" style="--i:2">Konfigurasi</div>
+                      <div class="layer data" style="--i:3">Data dipulihkan</div>
+                    </div>
+                  </div>
+                  <div class="slowbar"><i></i></div>
+                  <div class="waiters"><span><span class="hg">⏳</span> paling lama</span></div>
+                </div>
+                <div class="pc-box pro"><span class="pc-icon">+</span><span>Paling aman.</span></div>
+                <div class="pc-box con"><span class="pc-icon">−</span><span>Paling lama.</span></div>
+              </div>
+              <div class="opt-foot">Pilihan C: bangun ulang dari golden image yang bersih lalu hanya memulihkan data — paling aman, tetapi paling lama.</div>
+              <div class="card-btns"><button type="button" class="watch-btn" onclick="playScene('C')">▶ Animasi</button><button type="button" class="choose-btn" onclick="selectOption('C')">Lihat Ringkasan C</button></div>
+            </article>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted)"><span class="illu">ilustrasi</span> Animasi di tiap kartu hanya gambaran; kelebihan &amp; kekurangan mengikuti naskah.</div>
+        </div>
+      </div>
+
+      <div class="panel" id="racePanel">
+        <div class="panel-head">🏁 Perbandingan Ketiga Opsi <button type="button" class="replay" onclick="runRace()">↻ Ulangi</button></div>
+        <div class="panel-body">
+          <div class="race-axis"><div></div><div><span>Mulai pemulihan</span><span>Layanan pulih</span></div><div style="text-align:right"><span class="illu">urutan relatif, bukan estimasi waktu</span></div></div>
+          <div class="race">
+            <div class="lane a"><div class="lane-name">A</div><div class="track"><div class="runner" id="run-A">⚡</div></div><div class="result" id="res-A">⚠️ Tercepat, tetapi akun &amp; webshell penyerang kembali</div></div>
+            <div class="lane b"><div class="lane-name">B</div><div class="track"><div class="runner" id="run-B">📦</div></div><div class="result" id="res-B">⚠️ Bersih, tetapi data ±12 minggu kosong</div></div>
+            <div class="lane c"><div class="lane-name">C</div><div class="track"><div class="runner" id="run-C">🛡️</div></div><div class="result" id="res-C">✓ Paling aman, tetapi paling lama</div></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="summary-box" id="summaryBox">
+        <div class="summary-head">
+          <b id="sumTitle">Ringkasan Pilihan yang Dibahas</b>
+          <button type="button" class="btn secondary" style="padding:5px 10px;font-size:11.5px" onclick="resetSelection()">↺ Tutup Ringkasan</button>
+        </div>
+        <p id="sumDesc" style="margin:0;font-size:12.5px;color:var(--muted)"></p>
+        <div class="summary-grid" id="sumGrid">
+          <div class="sum-item"><small>Kelebihan</small><span id="sumSpeed">-</span></div>
+          <div class="sum-item"><small>Kekurangan</small><span id="sumSec">-</span></div>
+          <div class="sum-item"><small>Data</small><span id="sumData">-</span></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <footer>Ilustrasi skenario latihan Table Top Exercise (TTX) · Bukan representasi kondisi operasional aktual Bank BNI.</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STEPS = [
+  { icon:'👥', top:'Pukul', time:'14.00', title:'RD mengumpulkan RC, CRT, dan ETF',
+    fact:'Recovery Director (RD) mengumpulkan Recovery Coordinator (RC), Core Recovery Team (CRT), dan Emergency Task Force (ETF) untuk membahas 3 opsi pemulihan.', focus:null, gloss:[] },
+  { icon:'⚡', top:'Pukul', time:'14.00–15.00', title:'Pilihan A — Restore dari titik terbaru',
+    fact:'Pilihan A adalah restore dari titik terbaru: tercepat, tetapi hampir pasti mengembalikan akun dan webshell milik penyerang.', focus:'A', gloss:['gl-restore','gl-reinf'] },
+  { icon:'📦', top:'Pukul', time:'14.00–15.00', title:'Pilihan B — Restore dari arsip akhir September',
+    fact:'Pilihan B adalah restore dari arsip akhir September yang telah terverifikasi bersih: bersih, tetapi menyisakan kekosongan data transaksi sekitar 12 minggu yang harus direkonstruksi dari sumber lain (switching, settlement, data mitra).', focus:'B', gloss:['gl-rekon','gl-settle'] },
+  { icon:'🛡️', top:'Pukul', time:'14.00–15.00', title:'Pilihan C — Bangun ulang dari golden image',
+    fact:'Pilihan C adalah membangun ulang sistem dari golden image yang bersih lalu hanya memulihkan data: paling aman, tetapi paling lama.', focus:'C', gloss:['gl-golden'] },
+  { icon:'⚖️', top:'Pukul', time:'14.00–15.00', title:'Ketiga opsi dibahas berdampingan',
+    fact:'A tercepat, tetapi hampir pasti mengembalikan akun dan webshell milik penyerang. B bersih, tetapi menyisakan kekosongan data transaksi sekitar 12 minggu. C paling aman, tetapi paling lama.', focus:'all', gloss:[] }
+];
+const OPTION_INFO = {
+  A:{ title:'Pilihan A — Restore dari titik terbaru', desc:'Restore dari titik terbaru.', speed:'Tercepat', sec:'Hampir pasti mengembalikan akun dan webshell milik penyerang', data:'—' },
+  B:{ title:'Pilihan B — Restore dari arsip akhir September', desc:'Restore dari arsip akhir September yang telah terverifikasi bersih.', speed:'Bersih', sec:'Kekosongan data transaksi sekitar 12 minggu', data:'Direkonstruksi dari switching, settlement, data mitra' },
+  C:{ title:'Pilihan C — Bangun ulang dari golden image', desc:'Membangun ulang sistem dari golden image yang bersih lalu hanya memulihkan data.', speed:'Paling aman', sec:'Paling lama', data:'Hanya data yang dipulihkan' }
+};
+const TOTAL = STEPS.length;
+let step = 1, speed = 1, timer = null, anims = [], currentOpt = null;
+
+/* ---------- Suara (dibuat browser, tanpa file audio) ---------- */
+let AC=null, MASTER=null, soundOn=true, userActed=false;
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{userActed=true;},{capture:true}));
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain(); MASTER.gain.value=.55; MASTER.connect(AC.createDynamicsCompressor()).connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,dur,type='sine',vol=.2,when=0,slide=null){ if(!(soundOn&&userActed)) return; const c=ac(),t=c.currentTime+when,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(MASTER); o.start(t); o.stop(t+dur+.05); }
+function noise(dur,vol=.2,when=0,freq=1200,type='lowpass'){ if(!(soundOn&&userActed)) return; const c=ac(),t=c.currentTime+when,buf=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(); s.buffer=buf; fl.type=type; fl.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(fl).connect(g).connect(MASTER); s.start(t); }
+const SFX = {
+  blip(){ tone(880,.08,'sine',.12); tone(1320,.08,'sine',.08,.06); },
+  chime(){ [523,659,784].forEach((f,i)=>tone(f,.4,'triangle',.13,i*.15)); },
+  step(){ tone(300,.08,'triangle',.12); },
+  whoosh(){ noise(.35,.15,0,1800,'bandpass'); },
+  good(){ tone(660,.15,'triangle',.14); tone(990,.25,'triangle',.14,.12); },
+  bad(){ tone(160,.3,'square',.13); tone(120,.35,'square',.11,.15); },
+  thud(){ tone(110,.2,'sine',.3,0,60); },
+  tick(){ noise(.03,.1,0,4000,'highpass'); },
+  select(){ tone(440,.12,'triangle',.15); tone(660,.12,'triangle',.15,.1); tone(880,.25,'triangle',.15,.2); },
+  finish(){ tone(784,.12,'square',.08); tone(1046,.25,'square',.08,.1); }
+};
+function toggleSound(){ soundOn=!soundOn; $('soundBtn').textContent = soundOn?'🔊 Suara: Nyala':'🔇 Suara: Mati'; if(soundOn){ userActed=true; SFX.blip(); } }
+
+/* ---------- Utilitas ---------- */
+function later(fn,ms){ anims.push(setTimeout(fn,ms)); }
+function clearAnims(){ anims.forEach(clearTimeout); anims=[]; }
+function restart(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function toggleTheme(){ const d=document.body.classList.toggle('dark'); $('themeBtn').textContent = d?'☀️ Mode Terang':'🌙 Mode Gelap'; }
+function setSpeed(s){ speed=s; $('spd1').classList.toggle('active-spd',s===1); $('spd2').classList.toggle('active-spd',s===2); if(timer){ stopPlay(); startPlay(); } }
+function showToast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- Animasi per bagian ---------- */
+function playMeeting(){
+  const m=$('meeting'); m.classList.remove('go'); void m.offsetWidth; m.classList.add('go');
+  [400,900,1400].forEach(d=>setTimeout(()=>SFX.step(),d)); setTimeout(()=>SFX.chime(),2300);
+}
+const sceneSfx = {
+  A(){ SFX.whoosh(); setTimeout(()=>SFX.good(),1000); setTimeout(()=>SFX.bad(),2600); },
+  B(){ SFX.whoosh(); setTimeout(()=>SFX.good(),1200); setTimeout(()=>SFX.bad(),1800); [2600,2900,3200].forEach(d=>setTimeout(()=>SFX.step(),d)); },
+  C(){ [800,2100,3400,4700].forEach(d=>setTimeout(()=>SFX.thud(),d)); for(let i=0;i<10;i++) setTimeout(()=>SFX.tick(),400+i*500); setTimeout(()=>SFX.good(),5400); }
+};
+function playScene(k){ restart($('sc'+k),'play'); sceneSfx[k](); }
+let raceTimers=[];
+function runRace(){
+  raceTimers.forEach(clearTimeout); raceTimers=[];
+  const T = {A:1800, B:3600, C:6200};
+  ['A','B','C'].forEach(k=>{ const r=$('run-'+k); r.style.transition='none'; r.style.left='2px'; $('res-'+k).classList.remove('show'); });
+  void document.body.offsetWidth;
+  raceTimers.push(setTimeout(()=>{
+    SFX.whoosh();
+    ['A','B','C'].forEach(k=>{
+      const r=$('run-'+k), tr=r.parentElement, end = tr.clientWidth - 30 - 26;
+      r.style.transition = `left ${T[k]}ms linear`; r.style.left = end+'px';
+      raceTimers.push(setTimeout(()=>{ $('res-'+k).classList.add('show'); k==='C' ? SFX.good() : SFX.bad(); }, T[k]));
+    });
+  }, 1200));
+}
+
+/* ---------- Render langkah ---------- */
+function render(s, animate){
+  clearAnims();
+  const prev = step;
+  step = Math.max(1, Math.min(TOTAL, s));
+  const fwd = !!animate && step === prev + 1;
+  const d = STEPS[step-1];
+  $('stepChip').textContent = `Langkah ${step} / ${TOTAL}`;
+  $('progFill').style.width = (step/TOTAL*100)+'%';
+  $('clockTop').textContent = d.top; $('clock').textContent = d.time; $('clock').classList.toggle('long', d.time.length>6); $('storyIcon').textContent = d.icon;
+  $('storyTitle').innerHTML = `<small>Langkah ${step}</small>${d.title}`;
+  $('sFact').textContent = d.fact;
+  restart($('storyBody'),'fade-in');
+
+  $('tlFill').style.height = step===1 ? '30%' : '100%';
+  $('tl-1').className = 'tl-card' + (step===1?' active':' done');
+  $('tl-2').className = 'tl-card' + (step>=2?' active':'');
+
+  // Kartu opsi
+  ['A','B','C'].forEach(k=>{
+    const c=$('card-'+k);
+    c.classList.toggle('focus', d.focus===k);
+    c.classList.toggle('dim', d.focus!==null && d.focus!=='all' && d.focus!==k);
+  });
+  if(['A','B','C'].includes(d.focus)){
+    if(animate){ later(()=>playScene(d.focus), 350); $('card-'+d.focus).scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    else $('sc'+d.focus).classList.add('play');
+  }
+  if(step===1 && animate) playMeeting(); else if(step===1) $('meeting').classList.add('go');
+
+  if(step===5){ if(animate){ $('racePanel').scrollIntoView({behavior:'smooth',block:'center'}); later(runRace, 500); } }
+
+  document.querySelectorAll('.gloss-item').forEach(el=>el.classList.remove('highlight'));
+  d.gloss.forEach(g=>$(g).classList.add('highlight'));
+  if(animate && !fwd && step!==1) SFX.blip();
+}
+
+function jumpTo(s){ stopPlay(); render(s,true); }
+function nextStep(){ stopPlay(); if(step<TOTAL) render(step+1,true); }
+function prevStep(){ stopPlay(); if(step>1) render(step-1,true); }
+function resetSim(){ stopPlay(); resetSelection(true); render(1,true); window.scrollTo({top:0,behavior:'smooth'}); }
+function startPlay(){
+  if(step>=TOTAL) render(1,true);
+  $('playBtn').textContent='⏸ Jeda';
+  timer=setInterval(()=>{ if(step>=TOTAL){ stopPlay(); showToast('Simulasi selesai.'); return; } render(step+1,true); }, speed===2 ? 5000 : 9000);
+}
+function stopPlay(){ if(timer){ clearInterval(timer); timer=null; } $('playBtn').textContent='▶ Putar Simulasi'; }
+function togglePlay(){ timer ? stopPlay() : startPlay(); }
+
+/* ---------- Pilihan opsi ---------- */
+function selectOption(opt){
+  currentOpt = opt;
+  ['A','B','C'].forEach(k=>{
+    const card=$('card-'+k);
+    card.classList.toggle('selected', k===opt);
+    card.querySelector('.choose-btn').textContent = k===opt ? `✓ Ringkasan ${k}` : `Lihat Ringkasan ${k}`;
+  });
+  const info=OPTION_INFO[opt], box=$('summaryBox');
+  $('sumTitle').textContent = info.title; $('sumDesc').textContent = info.desc;
+  $('sumSpeed').textContent = info.speed; $('sumSec').textContent = info.sec; $('sumData').textContent = info.data;
+  box.className = 'summary-box show ' + opt;
+  document.querySelectorAll('#sumGrid .sum-item').forEach(el=>restart(el,'sum-item'));
+  SFX.select();
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function resetSelection(silent){
+  currentOpt=null;
+  ['A','B','C'].forEach(k=>{ const c=$('card-'+k); c.classList.remove('selected'); c.querySelector('.choose-btn').textContent=`Lihat Ringkasan ${k}`; });
+  $('summaryBox').className='summary-box';
+  if(!silent) SFX.blip();
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='BUTTON' && e.key===' ') return;
+  if(e.key==='ArrowRight'){ e.preventDefault(); nextStep(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); prevStep(); }
+  else if(e.key===' '){ e.preventDefault(); togglePlay(); }
+  else if(e.key==='m'||e.key==='M'){ toggleSound(); }
+  else if(['1','2','3'].includes(e.key)){ selectOption('ABC'[+e.key-1]); }
+});
+
+render(1,true);
+</script>
+</body>
+</html>

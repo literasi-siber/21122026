@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>BNI TTX — Inject 7: Pemerasan Kebocoran Data &amp; UU PDP (Interaktif)</title>
+<style>
+:root{
+  --bg:#eef3f8;--surface:#ffffff;--surface-alt:#f4f8fc;--border:#cddbe8;
+  --navy:#082747;--blue:#124b78;--blue-light:#2877ad;--red:#c92d3a;--red-soft:#fdebed;
+  --amber:#d69324;--amber-soft:#fff8e8;--green:#2c8a67;--green-soft:#e6f5ee;--ink:#16304a;--muted:#5a7086;
+  --shadow:0 8px 24px rgba(8,39,71,.09);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+body.dark{
+  --bg:#0b1320;--surface:#132033;--surface-alt:#18283f;--border:#273b56;
+  --navy:#e8f1fa;--blue:#3c8cc7;--blue-light:#5ba4db;--red:#e4505c;--red-soft:#351920;
+  --amber:#e6b65c;--amber-soft:#332814;--green:#45b88d;--green-soft:#123326;--ink:#dce7f2;--muted:#8fa5bd;
+  --shadow:0 8px 26px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Arial,Helvetica,sans-serif;transition:background .25s,color .25s}
+body.alarm{animation:alarmFlash .9s ease 1}
+@keyframes alarmFlash{0%,100%{box-shadow:inset 0 0 0 0 rgba(201,45,58,0)}40%{box-shadow:inset 0 0 0 12px rgba(201,45,58,.45)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes ring{0%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-14deg)}20%,40%,60%{transform:rotate(14deg)}70%{transform:rotate(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 12px);opacity:0}}
+
+header{background:linear-gradient(110deg,#061d35,#124b78 70%,#195c90);color:#fff;padding:14px clamp(16px,3.5vw,38px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 4px 16px rgba(6,29,53,.22)}
+.title-wrap h1{margin:0;font-size:clamp(17px,2.2vw,23px)}
+.title-wrap p{margin:3px 0 0;font-size:12.5px;opacity:.88}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bni-logo{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:20px}
+.bni-mark{background:#f15a24;color:#fff;padding:3px 9px;border-radius:6px;font-size:14px}
+.pill-red{background:#c92d3a;color:#fff;padding:5px 11px;border-radius:7px;font-weight:800;font-size:12px;letter-spacing:.5px}
+.btn-top{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
+.btn-top:hover{background:rgba(255,255,255,.26)}
+main{max-width:1320px;margin:16px auto 36px;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+
+/* Controls */
+.controls{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:var(--shadow);position:sticky;top:8px;z-index:50}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:12.5px;cursor:pointer;background:var(--blue);color:#fff;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.play{background:var(--red);min-width:150px}
+.btn.secondary{background:var(--surface-alt);color:var(--ink);border:1px solid var(--border)}
+.btn.active-spd{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+.progress{flex:1 1 200px;min-width:160px;height:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width .5s ease}
+.status-chip{font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border);color:var(--navy)}
+.kbd-hint{font-size:11px;color:var(--muted)}
+.kbd-hint kbd{font-family:var(--mono);background:var(--surface-alt);border:1px solid var(--border);border-radius:4px;padding:0 5px}
+
+/* Fact panel */
+.story{display:grid;grid-template-columns:160px 1fr;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.story-clock{background:linear-gradient(160deg,#061d35,#124b78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;text-align:center;gap:3px}
+.story-clock .lbl{font-size:10.5px;letter-spacing:1px;opacity:.75;text-transform:uppercase}
+.story-clock .time{font:800 30px/1.05 var(--mono)}
+.story-clock .time.long{font-size:20px}
+.story-clock .stepbig{font-size:40px;line-height:1;margin-top:6px}
+.story-body{padding:16px 20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.story-title{margin:0;font-size:clamp(17px,2vw,21px);color:var(--navy)}
+.story-title small{display:block;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--red);text-transform:uppercase;margin-bottom:2px}
+.fact{border-radius:10px;padding:11px 14px;border:1px solid var(--border);background:var(--surface-alt)}
+.fact h4{margin:0 0 4px;font-size:12px;color:var(--blue-light)}
+.fact p{margin:0;font-size:14.5px}
+.fade-in{animation:fadeIn .45s ease}
+
+/* Board */
+.board{display:grid;grid-template-columns:250px 1fr 270px;gap:16px;align-items:stretch}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.panel-head{background:linear-gradient(90deg,#082747,#124b78);color:#fff;padding:10px 15px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:12px}
+
+/* Timeline */
+.tl-wrap{position:relative;display:flex;flex-direction:column;gap:12px;padding-left:22px}
+.tl-line{position:absolute;left:7px;top:16px;bottom:16px;width:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.tl-line-fill{width:100%;height:0;background:var(--red);transition:height .6s ease}
+.tl-card{position:relative;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:11px;padding:10px 12px;cursor:pointer;transition:all .3s;opacity:.55}
+.tl-card::before{content:'';position:absolute;left:-21px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--border);transition:all .3s}
+.tl-card.active{opacity:1;border-color:var(--red);background:var(--red-soft);transform:translateX(3px)}
+.tl-card.active::before{border-color:var(--red);background:var(--red);animation:pulseDot 1.2s infinite}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(201,45,58,.55)}100%{box-shadow:0 0 0 10px rgba(201,45,58,0)}}
+.tl-card.done{opacity:1}.tl-card.done::before{border-color:var(--blue-light);background:var(--blue-light)}
+.tl-time{font-weight:800;font-size:13.5px;color:var(--navy);margin-bottom:3px;font-family:var(--mono)}
+.tl-card.active .tl-time{color:var(--red)}
+.tl-desc{font-size:12px;margin:0;line-height:1.4}
+.tag-hot{color:var(--red);font-weight:800}
+
+/* Center flow */
+.leak-flow{display:grid;grid-template-columns:110px 1fr 110px;gap:8px;align-items:center;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:12px;padding:12px}
+.node{background:var(--surface);border:2px solid var(--border);border-radius:11px;padding:10px 6px;text-align:center;transition:all .35s}
+.node .e{font-size:28px;display:inline-block}
+.node b{display:block;font-size:11.5px;color:var(--navy);margin-top:3px}
+.node small{display:block;font-size:10px;color:var(--muted)}
+.node.active{border-color:var(--red);background:var(--red-soft);box-shadow:0 0 0 3px rgba(201,45,58,.16)}
+.node.active .e{animation:bob 1.3s ease-in-out infinite}
+.pipe{position:relative;height:46px}
+.pipe::before{content:'';position:absolute;left:0;right:0;top:21px;height:4px;border-radius:9px;background:var(--border)}
+.pipe.on::before{background:repeating-linear-gradient(90deg,var(--red) 0 8px,transparent 8px 14px);animation:pipeMove .6s linear infinite}
+@keyframes pipeMove{to{background-position:14px 0}}
+.pipe .doc{position:absolute;top:8px;left:0;font-size:20px;opacity:0}
+.pipe.on .doc{animation:docFly 1.6s linear infinite}
+.pipe.on .doc:nth-child(2){animation-delay:.55s}.pipe.on .doc:nth-child(3){animation-delay:1.1s}
+@keyframes docFly{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 22px);opacity:0}}
+.pipe span{position:absolute;left:0;right:0;bottom:-4px;text-align:center;font-size:10.5px;font-weight:800;color:var(--red);opacity:0;transition:opacity .3s}
+.pipe.on span{opacity:1}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--surface-alt);border:1px solid var(--border);border-top:3px solid var(--border);border-radius:10px;padding:9px 8px;text-align:center;opacity:.45;transition:all .35s}
+.kpi.on{opacity:1;border-top-color:var(--red)}
+.kpi b{display:block;font:800 20px/1.15 var(--mono);color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi.on b{color:var(--red)}
+.kpi small{font-size:10.5px;color:var(--muted);font-weight:700}
+.kpi.btc.on b{color:var(--amber)}
+.countdown-box{background:var(--surface-alt);border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;text-align:center;transition:all .35s;opacity:.5}
+.countdown-box.on{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
+.countdown-box b{display:block;font:900 26px/1.1 var(--mono);letter-spacing:2px;font-variant-numeric:tabular-nums}
+.countdown-box.on b{animation:cdPulse 1s ease-in-out infinite}
+@keyframes cdPulse{50%{opacity:.75}}
+.countdown-box small{display:block;font-size:10.5px;font-weight:700;opacity:.92}
+
+.sample-wrap{border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--surface)}
+.sample-head{background:var(--navy);color:var(--surface);padding:8px 11px;font-size:12px;font-weight:800;display:flex;justify-content:space-between}
+body.dark .sample-head{background:#1b3554;color:#fff}
+.sample-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.sample-table th,.sample-table td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left}
+.sample-table th{background:var(--surface-alt);color:var(--muted);font-size:10px;text-transform:uppercase}
+.sample-table td{font-family:var(--mono)}
+.sample-table tr.r{opacity:0}
+.sample-table tr.r.in{animation:slideIn .35s ease forwards}
+.sample-foot{background:var(--red-soft);padding:7px 10px;font-size:11.5px;color:var(--red);font-weight:700;text-align:center}
+.sub-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sub-card{background:var(--surface-alt);border:1px solid var(--border);border-radius:11px;padding:11px 12px;transition:all .35s}
+.sub-card.hl{border-color:var(--red);background:var(--red-soft);animation:pop .4s ease}
+.sub-card h4{margin:0 0 8px;font-size:12.5px;color:var(--navy)}
+.chk-list,.imp-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+.chk-list li::before{content:'⚠ ';color:var(--red);font-weight:900}
+.imp-list li::before{content:'• '}
+.pdp-box{background:var(--surface);border:1.5px solid var(--red);border-radius:9px;padding:10px;font-size:11.5px;line-height:1.45}
+.pdp-box strong{color:var(--red);font-size:13px}
+
+/* External pressure */
+.ext-list{display:flex;flex-direction:column;gap:9px}
+.ext-item{position:relative;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:9px 10px;display:flex;gap:9px;align-items:flex-start;transition:all .3s;opacity:.55}
+.ext-item.active{opacity:1;border-color:var(--red);background:var(--red-soft);animation:slideIn .4s ease}
+.ext-ico{font-size:19px;line-height:1.2;display:inline-block}
+.ext-item.active .ext-ico{animation:ring 1.2s ease-in-out 2}
+.ext-item b{display:block;font-size:12px;color:var(--navy)}
+.ext-item small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+.ext-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:99px;background:var(--red);color:#fff;font-size:10.5px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.ext-item.active .ext-badge{display:flex;animation:pop .35s ease}
+.press-meter{margin-top:auto;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;padding:9px 10px}
+.press-meter small{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.press-bar{height:10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-top:5px}
+.press-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width .5s ease}
+
+/* Sim grid */
+.sim-grid{display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:stretch}
+.sim-label{font:800 10px var(--mono);letter-spacing:1px;padding:2px 8px;border-radius:99px;background:#c92d3a;color:#fff}
+
+/* Phone / social */
+.phone{background:#0b0f17;border-radius:30px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative}
+.phone::before{content:'';position:absolute;top:12px;left:50%;width:90px;height:18px;margin-left:-45px;background:#0b0f17;border-radius:0 0 12px 12px;z-index:3}
+.screen{background:#0f1520;border-radius:22px;overflow:hidden;height:640px;display:flex;flex-direction:column;position:relative}
+.sb{display:flex;justify-content:space-between;padding:8px 18px 4px;font:700 11px var(--mono);color:#cbd5e1}
+.app-head{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 8px;border-bottom:1px solid #1e293b;color:#fff}
+.app-head b{font-size:15px}
+.trend{padding:10px 14px;display:flex;flex-direction:column;gap:7px;border-bottom:1px solid #1e293b}
+.trend-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px;color:#e2e8f0}
+.trend-row.hot{background:rgba(201,45,58,.22);border:1px solid #f06d78}
+.trend-row.hot.flash{animation:hotFlash .8s ease 2}
+@keyframes hotFlash{50%{background:rgba(201,45,58,.5)}}
+.trend-row .num{font:800 12px var(--mono);color:#ffd0d4}
+.sent-labels{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8}
+.sent-bar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.12);margin-top:3px}
+.sent-bar i{display:block;height:100%;width:0;transition:width 1.4s ease}
+.sent-bar .neg{background:#ef4444}.sent-bar .neu{background:#f59e0b}.sent-bar .pos{background:#10b981}
+.feed{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.post{background:#141c2b;border:1px solid #1f2a3d;border-radius:12px;padding:9px 11px;display:flex;gap:9px;color:#e2e8f0;animation:slideIn .45s ease}
+.ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#124b78,#c92d3a);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pbody{flex:1;min-width:0;font-size:12px;line-height:1.42}
+.pmeta{display:flex;justify-content:space-between;gap:6px;margin-bottom:2px;font-size:11px}
+.pmeta b{color:#fff}.pmeta span{color:#94a3b8}
+.pbody .tag-hot{color:#ff7b86}
+.pact{display:flex;gap:14px;margin-top:5px;font-size:10.5px;color:#94a3b8;font-weight:700;font-variant-numeric:tabular-nums}
+.pact .lk.bump{color:#ff7b86}
+.feed-empty{color:#64748b;font-size:12px;text-align:center;margin-top:30px}
+.notif{position:absolute;left:12px;right:12px;top:34px;background:rgba(30,41,59,.96);border:1px solid #334155;border-radius:14px;padding:8px 11px;color:#e2e8f0;font-size:11.5px;display:flex;gap:8px;align-items:center;transform:translateY(-120%);opacity:0;transition:all .35s;z-index:4}
+.notif.show{transform:none;opacity:1}
+.phone-btns{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.phone-btns button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-weight:700;font-size:11.5px;cursor:pointer}
+.sim-stamp{flex:0 0 auto;text-align:center;padding:6px;border-top:1px solid #1e293b;background:#0b111b;font:800 9.5px var(--mono);color:#64748b;letter-spacing:1px}
+
+/* Darkweb */
+.dw-shell{background:#07090e;color:#e6edf5;border:1.5px solid #3c1f25;border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4);display:flex;flex-direction:column;position:relative}
+.dw-shell::after{content:'';pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.dw-bar{background:#141a24;border-bottom:1px solid #2a3342;padding:8px 12px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:#9cb0c9}
+.dw-dots{display:flex;gap:5px}
+.dw-dots i{width:9px;height:9px;border-radius:50%;display:block}
+.dw-dots i:nth-child(1){background:#ff5f56}.dw-dots i:nth-child(2){background:#ffbd2e}.dw-dots i:nth-child(3){background:#27c93f}
+.dw-url{flex:1;background:#0a0f17;border:1px solid #2c384a;border-radius:6px;padding:4px 9px;color:#7ee787;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-load{height:3px;background:#0a0f17}
+.dw-load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7d4cdb,#e4505c)}
+.dw-load.go i{animation:load 2.2s ease forwards}
+@keyframes load{0%{width:0}60%{width:70%}100%{width:100%}}
+.dw-connect{position:absolute;inset:44px 0 0 0;background:#07090e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2;font-family:var(--mono);color:#9cb0c9;font-size:12px;transition:opacity .4s}
+.dw-connect.hide{opacity:0;pointer-events:none}
+.onion{font-size:42px;animation:bob 1.2s ease-in-out infinite}
+.hops{display:flex;gap:6px;align-items:center}
+.hops span{width:12px;height:12px;border-radius:50%;background:#253245}
+.hops span.on{background:#7d4cdb;box-shadow:0 0 8px #7d4cdb}
+.dw-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;position:relative;z-index:1}
+.dw-alert{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#1f0d12;border:1px solid #7d2530;border-radius:10px;padding:11px 13px}
+.dw-alert h3{margin:0;color:#ff6b78;font-size:14.5px;font-family:var(--mono);letter-spacing:.4px}
+.dw-alert h3.glitch{animation:glitchTxt .4s steps(2) 3}
+@keyframes glitchTxt{0%{text-shadow:2px 0 #00e5ff,-2px 0 #ff2d55;transform:translateX(1px)}50%{text-shadow:-2px 0 #00e5ff,2px 0 #ff2d55;transform:translateX(-1px)}100%{text-shadow:none;transform:none}}
+.dw-alert small{color:#d8b4b9;font-size:11px}
+.dw-clock{background:#3a1a20;color:#ff9aa4;padding:6px 12px;border-radius:8px;font-family:var(--mono);font-weight:900;font-size:17px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.dw-clock.on{background:#c92d3a;color:#fff;animation:cdPulse 1s ease-in-out infinite}
+.dw-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-family:var(--mono);font-size:11px}
+.dw-stat{background:#111824;border:1px solid #253245;border-radius:8px;padding:8px 10px;opacity:.35;transition:opacity .4s}
+.dw-stat.on{opacity:1;animation:pop .4s ease}
+.dw-stat span{display:block;color:#8ba0b8;font-size:9.5px;text-transform:uppercase}
+.dw-stat b{display:block;color:#ffd6da;font-size:12.5px;margin-top:2px}
+.dw-tags{display:flex;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:10px}
+.dw-tag{background:#1b2433;border:1px solid #303d52;color:#ff8f9a;padding:3px 7px;border-radius:4px;letter-spacing:.3px;opacity:0}
+.dw-tag.on{animation:pop .35s ease forwards}
+.dw-tag.green{color:#7ee787;border-color:#235c36;background:#0e2116}
+.dw-tag.amber{color:#f5c26b;border-color:#664917;background:#241a0b}
+.dw-term-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:#7f93ad;padding:5px 9px;background:#101722;border:1px solid #253245;border-bottom:0;border-radius:8px 8px 0 0}
+.dw-note{background:#0c121b;border:1px solid #253245;border-left:3px solid #e4505c;padding:10px 12px;font:11.5px/1.6 var(--mono);color:#d7e1ed;border-radius:0 0 8px 8px;min-height:110px;white-space:pre-wrap}
+.dw-note.typing::after{content:'█';color:#ff3b4a;animation:blink .7s steps(1) infinite}
+.dw-files{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-family:var(--mono);font-size:10.5px}
+.dw-file{background:#0d141f;border:1px dashed #34435a;border-radius:6px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;color:#c9d7e8;opacity:.3;transition:opacity .4s}
+.dw-file.on{opacity:1;animation:slideIn .4s ease}
+.dw-file span{font-weight:800}
+.dw-file .live{color:#7ee787;animation:blink 1s steps(1) infinite}
+.dw-file .lock{color:#ff6b78}
+.dw-disclaimer{font:10.5px var(--mono);color:#8ba0b8;text-align:center;border-top:1px dashed #253245;padding-top:8px}
+
+/* PDP timeline */
+.pdp-tl{display:flex;flex-direction:column;gap:12px}
+.pdp-row{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center}
+.pdp-row b{font-size:12.5px;color:var(--navy)}
+.pdp-row small{display:block;font-size:11px;color:var(--muted)}
+.ptrack{position:relative;height:30px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--border);overflow:hidden}
+.ptrack i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;transition:width 1.6s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:800 11px var(--mono);color:#fff;white-space:nowrap;overflow:hidden}
+.ptrack.ransom i{background:linear-gradient(90deg,#e46b74,var(--red))}
+.ptrack.pdp i{background:linear-gradient(90deg,#4f97c9,var(--blue))}
+.pscale{display:grid;grid-template-columns:200px 1fr;gap:12px;font:700 10.5px var(--mono);color:var(--muted)}
+.pscale div:last-child{display:flex;justify-content:space-between}
+.pdp-note{font-size:11.5px;color:var(--muted);background:var(--surface-alt);border:1px dashed var(--border);border-radius:8px;padding:7px 10px}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:radial-gradient(circle,rgba(60,0,8,.8),rgba(0,0,0,.93));display:none;align-items:center;justify-content:center;padding:18px;z-index:200}
+.modal-backdrop.open{display:flex}
+.modal-card{width:min(100%,660px);background:#05070b;border:1px solid #7a1520;border-radius:14px;overflow:hidden;box-shadow:0 0 50px rgba(228,40,56,.4);animation:fadeIn .3s ease}
+.modal-head{background:linear-gradient(90deg,#3a0007,#8e101c,#3a0007);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0;font-size:13.5px;font-family:var(--mono)}
+.modal-body{padding:14px 16px;max-height:65vh;overflow-y:auto}
+.dw-pre{margin:0;color:#ff9aa4;font:12.5px/1.6 var(--mono);white-space:pre-wrap;text-shadow:0 0 5px rgba(255,60,75,.45)}
+.dw-pre.typing::after{content:'█';color:#ff3b4a;animation:blink .7s steps(1) infinite}
+.modal-foot{padding:10px 16px;background:#0b0d12;border-top:1px solid #3a0a10;display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.sim-tag{margin-right:auto;font:700 10.5px var(--mono);color:#8fa5bd;letter-spacing:1px}
+.toast{position:fixed;bottom:20px;right:20px;background:#082747;color:#fff;padding:11px 16px;border-radius:9px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s;z-index:300}
+.toast.show{opacity:1;transform:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0}
+
+@media(max-width:1180px){.board{grid-template-columns:1fr}.sub-grid-3{grid-template-columns:1fr}.sim-grid{grid-template-columns:1fr}.phone{max-width:420px;margin:0 auto}}
+@media(max-width:720px){.story{grid-template-columns:1fr}.controls{position:static}.kpis{grid-template-columns:1fr}.dw-meta,.dw-files{grid-template-columns:1fr}.pdp-row,.pscale{grid-template-columns:1fr}.leak-flow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.controls,.btn-top,.toast,.modal-backdrop,.phone-btns{display:none!important}body{background:#fff;color:#000}.panel,.story{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-wrap">
+    <h1>Inject 7 — Pemerasan Kebocoran Data Nasabah &amp; Kepatuhan UU PDP (3 × 24 Jam)</h1>
+    <p>Table Top Exercise (TTX) · Minggu, 20 Desember 2026 (Pukul 15.00 – 16.00 WIB)</p>
+  </div>
+  <div class="header-right">
+    <div class="bni-logo"><span class="bni-mark">TTX</span> BNI</div>
+    <span class="pill-red">INJECT 7</span>
+    <button type="button" class="btn-top" id="themeBtn" onclick="toggleTheme()">🌙 Mode Gelap</button>
+  </div>
+</header>
+
+<main>
+  <section class="controls">
+    <div class="btn-row">
+      <button type="button" class="btn play" id="playBtn" onclick="togglePlay()">▶ Putar Simulasi</button>
+      <button type="button" class="btn secondary" onclick="prevStep()">◀ Sebelumnya</button>
+      <button type="button" class="btn secondary" onclick="nextStep()">Berikutnya ▶</button>
+      <button type="button" class="btn secondary" onclick="resetSim()">↺ Ulangi</button>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progFill"></div></div>
+    <div class="btn-row">
+      <button type="button" class="btn secondary active-spd" id="spd1" onclick="setSpeed(1)">Pelan</button>
+      <button type="button" class="btn secondary" id="spd2" onclick="setSpeed(2)">Cepat</button>
+      <button type="button" class="btn secondary" id="soundBtn" onclick="toggleSound()" title="Tombol M">🔊 Suara: Nyala</button>
+      <span class="status-chip" id="stepChip">Tahap 1 / 5</span>
+    </div>
+    <div class="kbd-hint">Pintasan: <kbd>Spasi</kbd> putar/jeda · <kbd>←</kbd> <kbd>→</kbd> pindah tahap · <kbd>M</kbd> suara</div>
+  </section>
+
+  <section class="story" aria-live="polite">
+    <div class="story-clock">
+      <div class="lbl" id="clockTop">Pukul</div>
+      <div class="time" id="clock">15.00</div>
+      <div class="lbl" id="clockUnit">WIB</div>
+      <div class="stepbig" id="storyIcon">🕵️</div>
+    </div>
+    <div class="story-body" id="storyBody">
+      <h2 class="story-title" id="storyTitle"><small>Tahap 1</small>…</h2>
+      <div class="fact"><h4>📌 Fakta</h4><p id="sFact"></p></div>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="panel">
+      <div class="panel-head">📅 Linimasa Kejadian</div>
+      <div class="panel-body">
+        <div class="tl-wrap">
+          <div class="tl-line"><div class="tl-line-fill" id="tlFill"></div></div>
+          <div class="tl-card" id="tl-1" onclick="jumpTo(1)"><div class="tl-time">15.00 WIB</div><p class="tl-desc">Kelompok peretas mengunggah sampel <strong>500 baris</strong> data sensitif nasabah di situs <em>darkweb</em>.</p></div>
+          <div class="tl-card" id="tl-2" onclick="jumpTo(2)"><div class="tl-time">15.00 – 15.30 WIB</div><p class="tl-desc">Peretas mengirim ancaman pemerasan: merilis <strong>1,2 juta data nasabah</strong> jika tebusan <strong>USD 2.000.000 (Bitcoin)</strong> tidak dibayar dalam 24 jam.</p></div>
+          <div class="tl-card" id="tl-3" onclick="jumpTo(3)"><div class="tl-time">15.30 – 16.00 WIB</div><p class="tl-desc">Regulator, BSSN, Kepolisian, dan Media mendesak konfirmasi resmi, dengan ramainya tagar <span class="tag-hot">#DataBNIBocor</span> di media sosial.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">🎯 Ilustrasi Kejadian Pemerasan &amp; Kebocoran Data</div>
+      <div class="panel-body">
+        <div class="leak-flow">
+          <div class="node" id="nodeActor"><span class="e">🕵️</span><b>Kelompok Peretas</b><small>Threat Actor</small></div>
+          <div class="pipe" id="pipe"><span class="doc">📄</span><span class="doc">📄</span><span class="doc">📄</span><span>📤 mengunggah sampel 500 baris</span></div>
+          <div class="node" id="nodeDw"><span class="e">🌐</span><b>Situs Darkweb</b><small id="dwSub">menunggu…</small></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi" id="k1"><b id="cRows">0</b><small>baris sampel diunggah</small></div>
+          <div class="kpi" id="k2"><b id="cThreat">0</b><small>data nasabah diancam dirilis</small></div>
+          <div class="kpi btc" id="k3"><b id="cRansom">USD 0</b><small>tebusan (Bitcoin)</small></div>
+        </div>
+        <div class="countdown-box" id="cdBox">
+          <b id="countdownText">24:00:00</b>
+          <small>Batas waktu tebusan 24 jam (hingga 21 Des 2026, pukul 15.00 WIB)</small>
+        </div>
+        <div class="sample-wrap">
+          <div class="sample-head"><span>🗄️ Contoh Sampel Data yang Diunggah (500 baris)</span><span style="opacity:.75;font-weight:600">fiktif · disamarkan</span></div>
+          <table class="sample-table">
+            <thead><tr><th>Nama Nasabah</th><th>NIK</th><th>No. Rekening</th><th>Saldo</th></tr></thead>
+            <tbody id="sampleBody">
+              <tr class="r"><td>Budi Santoso</td><td>3174********</td><td>010001******</td><td>Rp 125.430.000</td></tr>
+              <tr class="r"><td>Siti Rahayu</td><td>3173********</td><td>010002******</td><td>Rp 87.500.000</td></tr>
+              <tr class="r"><td>Andi Pratama</td><td>3276********</td><td>010003******</td><td>Rp 1.250.000.000</td></tr>
+              <tr class="r"><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+            </tbody>
+          </table>
+          <div class="sample-foot">Total data diancam dirilis: 1,2 juta data nasabah (simulasi TTX).</div>
+        </div>
+        <div class="sub-grid-3">
+          <div class="sub-card" id="sc-data"><h4>🗄️ Jenis Data yang Bocor</h4><ul class="chk-list"><li>Nama lengkap nasabah</li><li>NIK (Nomor Induk Kependudukan)</li><li>Nomor rekening</li><li>Saldo rekening</li></ul></div>
+          <div class="sub-card" id="sc-imp"><h4>⚠️ Dampak Potensial</h4><ul class="imp-list"><li>Penyalahgunaan data (phishing/penipuan)</li><li>Menurunnya kepercayaan nasabah</li><li>Dampak reputasi dan bisnis</li><li>Risiko sanksi kepatuhan (UU PDP)</li></ul></div>
+          <div class="sub-card" id="sc-pdp"><h4>⚖️ Aspek Kepatuhan — UU PDP</h4><div class="pdp-box">Kewajiban notifikasi insiden ke otoritas dan subjek data <strong>maksimal 3 × 24 jam</strong> sejak diketahuinya kebocoran data pribadi.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">📣 Tekanan Pihak Eksternal</div>
+      <div class="panel-body">
+        <div class="ext-list">
+          <div class="ext-item" id="ext-1"><span class="ext-badge">!</span><div class="ext-ico">🏛️</div><div><b>Regulator (OJK / BI)</b><small>Meminta konfirmasi resmi, dampak, dan langkah penanganan.</small></div></div>
+          <div class="ext-item" id="ext-2"><span class="ext-badge">!</span><div class="ext-ico">🛡️</div><div><b>BSSN</b><small>Meminta laporan insiden dan dukungan penanganan teknis.</small></div></div>
+          <div class="ext-item" id="ext-3"><span class="ext-badge">!</span><div class="ext-ico">👮</div><div><b>Kepolisian</b><small>Melakukan penyelidikan tindak pidana siber.</small></div></div>
+          <div class="ext-item" id="ext-4"><span class="ext-badge">!</span><div class="ext-ico">📰</div><div><b>Media</b><small>Meminta pernyataan resmi dan perkembangan terkini.</small></div></div>
+          <div class="ext-item" id="ext-5"><span class="ext-badge">!</span><div class="ext-ico">👥</div><div><b>Publik / Nasabah</b><small>Reaksi luas di media sosial dengan tagar <span class="tag-hot">#DataBNIBocor</span> trending.</small></div></div>
+        </div>
+        <div class="press-meter"><small>Pihak eksternal yang mendesak</small><div class="press-bar"><i id="pressBar"></i></div><div style="font:800 12px var(--mono);margin-top:4px;color:var(--red)" id="pressTxt">0 / 5</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sim-grid">
+    <!-- Social -->
+    <div>
+      <div class="phone">
+        <div class="screen">
+          <div class="sb"><span id="phoneClock">15.00</span><span>📶 🔋</span></div>
+          <div class="notif" id="notif"><span style="font-size:18px">🔔</span><span id="notifTxt">#DataBNIBocor sedang trending</span></div>
+          <div class="app-head"><b>📱 Media Sosial</b><span class="sim-label">SIMULASI TTX</span></div>
+          <div class="trend">
+            <div class="trend-row hot" id="trendHot"><div><div style="font-size:9.5px;opacity:.8">#1 · TRENDING INDONESIA · PERBANKAN</div><strong style="font-size:15px">#DataBNIBocor</strong></div><span class="num" id="trendNum">0 post</span></div>
+            <div class="trend-row"><span><b>#2</b> · UU PDP 3x24 Jam</span><span class="num" id="trend2" style="color:#cbd5e1">0</span></div>
+            <div>
+              <div class="sent-labels"><span id="sentTxt">Sentimen publik: —</span><span>TTX</span></div>
+              <div class="sent-bar"><i class="neg" id="sNeg"></i><i class="neu" id="sNeu"></i><i class="pos" id="sPos"></i></div>
+            </div>
+          </div>
+          <div class="feed" id="feed"><div class="feed-empty" id="feedEmpty">Belum ada postingan terkait…</div></div>
+          <div class="sim-stamp">AKUN &amp; POSTINGAN FIKTIF</div>
+        </div>
+      </div>
+      <div class="phone-btns"><button type="button" onclick="addPost()">+ Tambah Postingan</button><button type="button" onclick="playSocial()">↻ Ulangi Feed</button></div>
+    </div>
+
+    <!-- Darkweb -->
+    <div class="dw-shell" id="dwShell">
+      <div class="dw-bar"><div class="dw-dots"><i></i><i></i><i></i></div><div class="dw-url" id="dwUrl">tor://vault-leak7x9m2q4k8p.onion/posts/bni-customer-db-1.2m</div><span>ONION · SIMULASI</span></div>
+      <div class="dw-load" id="dwLoad"><i></i></div>
+      <div class="dw-connect" id="dwConnect">
+        <div class="onion">🧅</div>
+        <div id="dwConnTxt">Menyambung melalui jaringan Tor…</div>
+        <div class="hops"><span></span><span></span><span></span></div>
+        <div style="font-size:10.5px;color:#64748b">[TAMPILAN SIMULASI TTX]</div>
+      </div>
+      <div class="dw-body">
+        <div class="dw-alert"><div><h3 id="dwTitle">⚠ LEAKED: BANK BNI — 1.2M RECORDS</h3><small>Posted: 20 Dec 2026 · 15:00 WIB · Proof Sample: 500 Rows Published</small></div><div class="dw-clock" id="dwClock">--:--:--</div></div>
+        <div class="dw-meta">
+          <div class="dw-stat" id="ds-1"><span>Ransom Demand</span><b>USD 2,000,000 (BTC)</b></div>
+          <div class="dw-stat" id="ds-2"><span>Data Fields</span><b>Name, NIK, Acc, Balance</b></div>
+          <div class="dw-stat" id="ds-3"><span>Status</span><b style="color:#ff6b78" id="dwStatus">PROOF PUBLISHED</b></div>
+        </div>
+        <div class="dw-tags">
+          <span class="dw-tag" id="tg-1">EXTORTION</span><span class="dw-tag" id="tg-2">FINANCE / BANKING</span>
+          <span class="dw-tag green" id="tg-3">PROOF: 500 ROWS</span><span class="dw-tag amber" id="tg-4">TARGET: 1.2M RECORDS</span>
+        </div>
+        <div>
+          <div class="dw-term-head"><span>post_manifest.txt — threat_actor@vault</span><span>PUBLISHED: 20 DEC 2026 15:00 WIB</span></div>
+          <div class="dw-note" id="dwNote"></div>
+        </div>
+        <div class="dw-files">
+          <div class="dw-file" id="df-1">bni_sample_500_rows.csv <span class="live">● LIVE</span></div>
+          <div class="dw-file" id="df-2">bni_full_1.2m_db.7z.enc <span class="lock">🔒 LOCKED</span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="background:var(--red)" onclick="openDarkwebModal()">📄 Buka Pesan Ancaman Lengkap</button><button type="button" class="btn secondary" onclick="playDarkweb(currentDwStage())">↻ Muat Ulang Halaman</button></div>
+        <div class="dw-disclaimer">[SIMULASI TTX: Situs darkweb di atas adalah ilustrasi fiktif untuk latihan.]</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">⏱️ Dua Tenggat yang Berjalan Bersamaan <button type="button" class="btn-top" style="padding:4px 10px;font-size:11px" onclick="playPdp()">↻ Ulangi</button></div>
+    <div class="panel-body">
+      <div class="pscale"><div></div><div><span>0 jam</span><span>24 jam</span><span>48 jam</span><span>72 jam</span></div></div>
+      <div class="pdp-tl">
+        <div class="pdp-row"><div><b>₿ Tenggat pemeras</b><small>Tebusan diminta dalam 24 jam</small></div><div class="ptrack ransom"><i id="barRansom">24 jam</i></div></div>
+        <div class="pdp-row"><div><b>⚖️ Notifikasi UU PDP</b><small>Ke otoritas &amp; subjek data</small></div><div class="ptrack pdp"><i id="barPdp">maks. 3 × 24 jam</i></div></div>
+      </div>
+      <div class="pdp-note">Batas notifikasi UU PDP dihitung sejak diketahuinya kebocoran data pribadi; tenggat pemeras dihitung sejak ancaman dikirim. Grafik ini membandingkan panjang kedua tenggat.</div>
+    </div>
+  </section>
+
+  <footer>Ilustrasi skenario latihan Table Top Exercise (TTX) · Data sampel, akun media sosial, dan situs darkweb di atas bersifat fiktif &amp; bukan kondisi operasional aktual Bank BNI.</footer>
+</main>
+
+<div class="modal-backdrop" id="dwModal" onclick="if(event.target===this)closeDarkwebModal()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dwModalTitle">
+    <div class="modal-head"><h3 id="dwModalTitle">⚠ DARKWEB LEAK POST — SIMULASI TTX</h3><button type="button" class="btn-top" style="padding:4px 10px" onclick="closeDarkwebModal()">✕ Tutup</button></div>
+    <div class="modal-body" onclick="finishModal()">
+<pre class="dw-pre" id="dwText">=== DATA LEAK NOTIFICATION [SIMULATION] ===
+Target       : Bank BNI (Customer Database)
+Sample Live  : 500 rows (Name, NIK, Account Number, Balance)
+Full Dataset : 1,200,000 customer records
+
+EXTORTION DEMAND:
+Pay USD 2,000,000 in Bitcoin (BTC) within 24 HOURS.
+Deadline: 21 December 2026, 15:00 WIB.
+
+If payment is not received before the timer reaches 00:00:00,
+the entire 1.2M database will be published permanently.
+
+[EXERCISE DISCLAIMER: Fictional content strictly for Table Top Exercise.]</pre>
+    </div>
+    <div class="modal-foot"><span class="sim-tag">SIMULASI TTX · BUKAN INSIDEN NYATA</span><button type="button" class="btn" style="background:#c92d3a" onclick="closeDarkwebModal()">Tutup</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STEPS = [
+  { icon:'🕵️', time:'15.00', title:'Sampel 500 baris diunggah ke darkweb',
+    fact:'Pukul 15.00 WIB, kelompok peretas mengunggah sampel 500 baris data sensitif nasabah di situs darkweb.', hl:['sc-data'] },
+  { icon:'₿', time:'15.00–15.30', title:'Ancaman pemerasan USD 2 juta',
+    fact:'Peretas mengirim ancaman pemerasan: merilis 1,2 juta data nasabah jika tebusan USD 2.000.000 (Bitcoin) tidak dibayar dalam 24 jam.', hl:['sc-imp'] },
+  { icon:'📣', time:'15.30–16.00', title:'Pihak eksternal mendesak konfirmasi resmi',
+    fact:'Regulator, BSSN, Kepolisian, dan Media mendesak konfirmasi resmi.', hl:[] },
+  { icon:'📱', time:'15.30–16.00', title:'#DataBNIBocor ramai di media sosial',
+    fact:'Tagar #DataBNIBocor ramai di media sosial.', hl:['sc-imp'] },
+  { icon:'⚖️', time:'UU PDP', title:'Kewajiban notifikasi maksimal 3 × 24 jam',
+    fact:'Aspek kepatuhan UU PDP: kewajiban notifikasi insiden ke otoritas dan subjek data maksimal 3 × 24 jam sejak diketahuinya kebocoran data pribadi.', hl:['sc-pdp'] }
+];
+const TOTAL = STEPS.length;
+let step = 1, speed = 1, timer = null, anims = [];
+
+/* ---------- Suara ---------- */
+let AC=null, MASTER=null, soundOn=true, userActed=false;
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{userActed=true;},{capture:true}));
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain(); MASTER.gain.value=.55; MASTER.connect(AC.createDynamicsCompressor()).connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,dur,type='sine',vol=.2,when=0,slide=null){ if(!(soundOn&&userActed)) return; const c=ac(),t=c.currentTime+when,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(MASTER); o.start(t); o.stop(t+dur+.05); }
+function noise(dur,vol=.2,when=0,freq=1200,type='lowpass'){ if(!(soundOn&&userActed)) return; const c=ac(),t=c.currentTime+when,buf=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(); s.buffer=buf; fl.type=type; fl.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(fl).connect(g).connect(MASTER); s.start(t); }
+const SFX = {
+  blip(){ tone(880,.08,'sine',.12); tone(1320,.08,'sine',.08,.06); },
+  upload(){ tone(300,.9,'sawtooth',.08,0,900); noise(.5,.1,0,2000,'bandpass'); },
+  hop(){ tone(500,.06,'square',.06); },
+  glitch(){ noise(.15,.2,0,4000,'highpass'); tone(60,.12,'square',.1); },
+  type(){ noise(.025,.07,0,3500,'bandpass'); },
+  cash(){ tone(1200,.08,'square',.08); tone(1600,.2,'square',.08,.08); },
+  alarm(){ for(let i=0;i<6;i++) tone(i%2?620:930,.22,'square',.1,i*.23); },
+  ring(){ for(let i=0;i<4;i++){ tone(1300,.06,'sine',.12,i*.09); tone(1600,.06,'sine',.1,i*.09+.045); } },
+  ping(){ tone(1046,.12,'sine',.12); tone(1568,.18,'sine',.1,.08); },
+  gavel(){ tone(140,.25,'sine',.35,0,60); noise(.1,.25,0,800); }
+};
+function toggleSound(){ soundOn=!soundOn; $('soundBtn').textContent = soundOn?'🔊 Suara: Nyala':'🔇 Suara: Mati'; if(soundOn){ userActed=true; SFX.blip(); } }
+
+/* ---------- Utilitas ---------- */
+function later(fn,ms){ const t=setTimeout(fn,ms); anims.push(t); return t; }
+let intervals=[];
+function every(fn,ms){ const t=setInterval(fn,ms); intervals.push(t); return t; }
+function clearAnims(){ anims.forEach(clearTimeout); anims=[]; intervals.forEach(clearInterval); intervals=[]; }
+function restart(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function toggleTheme(){ const d=document.body.classList.toggle('dark'); $('themeBtn').textContent=d?'☀️ Mode Terang':'🌙 Mode Gelap'; }
+function setSpeed(s){ speed=s; $('spd1').classList.toggle('active-spd',s===1); $('spd2').classList.toggle('active-spd',s===2); if(timer){ stopPlay(); startPlay(); } }
+function showToast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+const fmtID = n => n.toLocaleString('id-ID');
+function countTo(el, target, ms, fmt=fmtID){
+  const start=performance.now();
+  (function tick(now){ const p=Math.min(1,(now-start)/ms); el.textContent=fmt(Math.round(target*(1-Math.pow(1-p,3)))); if(p<1) requestAnimationFrame(tick); })(start);
+}
+
+/* ---------- Countdown 24 jam ---------- */
+let cdEnd=null, cdTimer=null;
+function startCountdown(){
+  if(!cdEnd) cdEnd = Date.now() + 24*3600*1000;
+  clearInterval(cdTimer);
+  const tick=()=>{ const ms=Math.max(0,cdEnd-Date.now()); const t=[Math.floor(ms/3600000),Math.floor(ms%3600000/60000),Math.floor(ms%60000/1000)].map(n=>String(n).padStart(2,'0')).join(':'); $('countdownText').textContent=t; $('dwClock').textContent=t; };
+  tick(); cdTimer=setInterval(tick,1000);
+}
+function stopCountdown(){ clearInterval(cdTimer); cdEnd=null; $('countdownText').textContent='24:00:00'; $('dwClock').textContent='--:--:--'; }
+
+/* ---------- Darkweb ---------- */
+const NOTE_PROOF = '> Proof sample published: bni_sample_500_rows.csv\n> 500 rows · fields: Name, NIK, Account, Balance\n> More to come.';
+const NOTE_EXT = '> "We have exfiltrated 1,200,000 customer records. A 500-row sample is already live as proof. Pay USD 2,000,000 in Bitcoin within 24 hours (before 21 Dec 2026, 15:00 WIB), or the complete database will be released to the public."';
+let dwTimers=[];
+function dwLater(fn,ms){ dwTimers.push(setTimeout(fn,ms)); }
+function typeInto(el, text, cps, done){
+  el.textContent=''; el.classList.add('typing'); let i=0, n=0;
+  const iv=setInterval(()=>{ i+=2; el.textContent=text.slice(0,i); if(++n%3===0) SFX.type(); if(i>=text.length){ clearInterval(iv); el.classList.remove('typing'); done&&done(); } }, 1000/cps);
+  dwTimers.push(iv);
+}
+function dwReset(){
+  dwTimers.forEach(t=>{clearTimeout(t);clearInterval(t);}); dwTimers=[];
+  $('dwConnect').classList.remove('hide'); $('dwConnTxt').textContent='Menyambung melalui jaringan Tor…';
+  document.querySelectorAll('.hops span').forEach(s=>s.classList.remove('on'));
+  ['ds-1','ds-2','ds-3'].forEach(id=>$(id).classList.remove('on'));
+  ['tg-1','tg-2','tg-3','tg-4'].forEach(id=>$(id).classList.remove('on'));
+  ['df-1','df-2'].forEach(id=>$(id).classList.remove('on'));
+  $('dwNote').textContent=''; $('dwClock').classList.remove('on');
+}
+function dwStatic(stage){
+  dwReset(); $('dwConnect').classList.add('hide');
+  if(stage<1) { $('dwConnect').classList.remove('hide'); $('dwConnTxt').textContent='Halaman belum tersedia'; return; }
+  ['ds-2','ds-3'].forEach(id=>$(id).classList.add('on')); ['tg-2','tg-3'].forEach(id=>$(id).classList.add('on')); $('df-1').classList.add('on');
+  $('dwNote').textContent = NOTE_PROOF; $('dwStatus').textContent='PROOF PUBLISHED';
+  if(stage>=2){ $('ds-1').classList.add('on'); ['tg-1','tg-4'].forEach(id=>$(id).classList.add('on')); $('df-2').classList.add('on'); $('dwNote').textContent=NOTE_EXT; $('dwStatus').textContent='COUNTDOWN ACTIVE'; $('dwClock').classList.add('on'); }
+}
+function playDarkweb(stage){
+  dwReset();
+  const f = speed===2 ? .6 : 1;
+  restart($('dwLoad'),'go');
+  [0,1,2].forEach(i=>dwLater(()=>{ document.querySelectorAll('.hops span')[i].classList.add('on'); SFX.hop(); }, (300+i*450)*f));
+  dwLater(()=>{ $('dwConnTxt').textContent='Memuat halaman .onion…'; }, 1500*f);
+  dwLater(()=>{ $('dwConnect').classList.add('hide'); restart($('dwTitle'),'glitch'); SFX.glitch(); }, 2200*f);
+  if(stage<1) return;
+  dwLater(()=>{ $('ds-2').classList.add('on'); $('tg-2').classList.add('on'); }, 2600*f);
+  dwLater(()=>{ $('tg-3').classList.add('on'); $('df-1').classList.add('on'); $('ds-3').classList.add('on'); $('dwStatus').textContent='PROOF PUBLISHED'; SFX.ping(); }, 3000*f);
+  dwLater(()=>typeInto($('dwNote'), stage>=2 ? NOTE_EXT : NOTE_PROOF, 70, ()=>{
+    if(stage>=2){ $('ds-1').classList.add('on'); ['tg-1','tg-4'].forEach(id=>$(id).classList.add('on')); $('df-2').classList.add('on'); $('dwStatus').textContent='COUNTDOWN ACTIVE'; $('dwClock').classList.add('on'); restart($('dwTitle'),'glitch'); SFX.glitch(); }
+  }), 3300*f);
+}
+function currentDwStage(){ return step>=2 ? 2 : 1; }
+
+/* ---------- Media sosial ---------- */
+const POSTS = [
+  { user:'@andrea_fintech', init:'AF', time:'15.34', rep:142, rt:680, like:1940, text:'Beneran nggak sih sampel 500 baris NIK & saldo udah nyebar di darkweb? Regulator & BSSN wajib segera konfirmasi resmi nih. <span class="tag-hot">#DataBNIBocor</span>' },
+  { user:'@dimas_kurnia', init:'DK', time:'15.41', rep:88, rt:410, like:1120, text:'Kalau benar 1,2 juta data nasabah terancam dirilis, sesuai UU PDP wajib notifikasi 3x24 jam ke subjek data & otoritas. <span class="tag-hot">#DataBNIBocor</span>' },
+  { user:'@media_ekonomi', init:'ME', time:'15.48', rep:215, rt:920, like:2630, text:'[UPDATE] Sejumlah pihak eksternal termasuk Kepolisian, BSSN, dan regulator mendesak klarifikasi resmi terkait dugaan pemerasan data. <span class="tag-hot">#DataBNIBocor</span>' },
+  { user:'@sari_nasabah', init:'SN', time:'15.52', rep:64, rt:290, like:740, text:'Takut banget dipakai buat phishing atau penipuan. Mohon info resmi secepatnya ya min! <span class="tag-hot">#DataBNIBocor</span>' },
+  { user:'@cyberwatch_id', init:'CW', time:'15.57', rep:179, rt:845, like:2180, text:'Tagar <span class="tag-hot">#DataBNIBocor</span> langsung melesat ke #1 Trending Indonesia dalam 30 menit terakhir.' }
+];
+let postIdx=0, socialTimers=[], likeTimers=[];
+function postHTML(p){
+  return `<div class="post"><div class="ava">${p.init}</div><div class="pbody"><div class="pmeta"><b>${p.user}</b><span>${p.time} WIB</span></div><div>${p.text}</div><div class="pact"><span>💬 <i class="c" data-t="${p.rep}">0</i></span><span>🔁 <i class="c" data-t="${p.rt}">0</i></span><span class="lk">❤️ <i class="c" data-t="${p.like}">0</i></span></div></div></div>`;
+}
+function addPost(silent){
+  const feed=$('feed'); $('feedEmpty')?.remove();
+  const p=POSTS[postIdx % POSTS.length]; postIdx++;
+  feed.insertAdjacentHTML('afterbegin', postHTML(p));
+  const el=feed.firstElementChild;
+  el.querySelectorAll('.c').forEach(c=>countTo(c, +c.dataset.t, 1800));
+  $('phoneClock').textContent = p.time;
+  if(!silent){ SFX.ping(); notify(`${p.user} memposting tentang #DataBNIBocor`); }
+}
+function notify(txt){ const n=$('notif'); $('notifTxt').textContent=txt; n.classList.add('show'); clearTimeout(n._t); n._t=setTimeout(()=>n.classList.remove('show'),1800); }
+function socialReset(){
+  socialTimers.forEach(clearTimeout); socialTimers=[]; postIdx=0;
+  $('feed').innerHTML='<div class="feed-empty" id="feedEmpty">Belum ada postingan terkait…</div>';
+  $('trendNum').textContent='0 post'; $('trend2').textContent='0'; ['sNeg','sNeu','sPos'].forEach(id=>$(id).style.width='0'); $('sentTxt').textContent='Sentimen publik: —';
+  $('phoneClock').textContent='15.00';
+}
+function setTrendFinal(){
+  $('trendNum').textContent='246,8 rb post'; $('trend2').textContent='68,4 rb';
+  $('sNeg').style.width='88%'; $('sNeu').style.width='9%'; $('sPos').style.width='3%';
+  $('sentTxt').textContent='Sentimen: Negatif 88% · Netral 9% · Positif 3%';
+}
+function playSocial(){
+  socialReset();
+  const f = speed===2 ? .55 : 1;
+  socialTimers.push(setTimeout(()=>{
+    notify('🔥 #DataBNIBocor kini #1 Trending'); SFX.ping(); restart($('trendHot'),'flash');
+    countTo($('trendNum'), 2468, 2600, n=>(n/10).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' rb post');
+    countTo($('trend2'), 684, 2600, n=>(n/10).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' rb');
+    setTimeout(()=>{ $('sNeg').style.width='88%'; $('sNeu').style.width='9%'; $('sPos').style.width='3%'; $('sentTxt').textContent='Sentimen: Negatif 88% · Netral 9% · Positif 3%'; }, 600);
+  }, 300*f));
+  POSTS.forEach((p,i)=>socialTimers.push(setTimeout(()=>addPost(), (1100 + i*1300)*f)));
+}
+function socialStatic(on){
+  socialReset(); if(!on) return;
+  for(let i=0;i<POSTS.length;i++) addPost(true);
+  setTrendFinal();
+}
+
+/* ---------- Tenggat ---------- */
+function playPdp(){
+  $('barRansom').style.transition='none'; $('barPdp').style.transition='none';
+  $('barRansom').style.width='0'; $('barPdp').style.width='0'; void document.body.offsetWidth;
+  $('barRansom').style.transition=''; $('barPdp').style.transition='';
+  setTimeout(()=>{ $('barRansom').style.width='33.33%'; SFX.cash(); }, 200);
+  setTimeout(()=>{ $('barPdp').style.width='100%'; SFX.gavel(); }, 1100);
+}
+
+/* ---------- Render ---------- */
+function render(s, animate){
+  clearAnims();
+  const prev=step; step=Math.max(1,Math.min(TOTAL,s));
+  const fwd = !!animate && step===prev+1;
+  const d=STEPS[step-1], f = speed===2 ? .6 : 1;
+  $('stepChip').textContent=`Tahap ${step} / ${TOTAL}`;
+  $('progFill').style.width=(step/TOTAL*100)+'%';
+  $('clock').textContent=d.time; $('clock').classList.toggle('long', d.time.length>6);
+  $('clockTop').textContent = d.time==='UU PDP' ? 'Kepatuhan' : 'Pukul';
+  $('clockUnit').textContent = d.time==='UU PDP' ? '3 × 24 jam' : 'WIB';
+  $('storyIcon').textContent=d.icon;
+  $('storyTitle').innerHTML=`<small>Tahap ${step}</small>${d.title}`;
+  $('sFact').textContent=d.fact; restart($('storyBody'),'fade-in');
+
+  $('tlFill').style.height=(step>=3?100:step===2?55:18)+'%';
+  $('tl-1').className='tl-card'+(step===1?' active':' done');
+  $('tl-2').className='tl-card'+(step===2?' active':step>2?' done':'');
+  $('tl-3').className='tl-card'+(step>=3&&step<=4?' active':step>4?' done':'');
+
+  // Alur unggah
+  $('nodeActor').classList.add('active');
+  const rows=[...document.querySelectorAll('#sampleBody tr')];
+  if(step===1 && animate){
+    $('pipe').classList.add('on'); $('nodeDw').classList.remove('active'); $('dwSub').textContent='menerima…';
+    $('k1').classList.remove('on'); $('cRows').textContent='0';
+    rows.forEach(r=>r.classList.remove('in'));
+    SFX.upload();
+    later(()=>{ $('nodeDw').classList.add('active'); $('dwSub').textContent='500 baris sampel'; $('k1').classList.add('on'); countTo($('cRows'),500,1500*f); }, 1200*f);
+    rows.forEach((r,i)=>later(()=>{ r.classList.add('in'); SFX.type(); }, (1500+i*350)*f));
+  } else {
+    $('pipe').classList.toggle('on', step===1);
+    $('nodeDw').classList.add('active'); $('dwSub').textContent='500 baris sampel';
+    $('k1').classList.add('on'); $('cRows').textContent='500';
+    rows.forEach(r=>r.classList.add('in'));
+  }
+
+  // Ancaman
+  if(step>=2){
+    $('k2').classList.add('on'); $('k3').classList.add('on'); $('cdBox').classList.add('on');
+    if(step===2 && fwd){
+      $('cThreat').textContent='0'; $('cRansom').textContent='USD 0';
+      later(()=>{ countTo($('cThreat'),1200000,2000*f); }, 300);
+      later(()=>{ countTo($('cRansom'),2000000,2000*f,n=>'USD '+fmtID(n)); SFX.cash(); }, 900*f);
+      later(()=>{ startCountdown(); restart(document.body,'alarm'); SFX.alarm(); }, 2400*f);
+    } else { $('cThreat').textContent='1.200.000'; $('cRansom').textContent='USD 2.000.000'; startCountdown(); }
+  } else {
+    ['k2','k3'].forEach(id=>$(id).classList.remove('on')); $('cdBox').classList.remove('on');
+    $('cThreat').textContent='0'; $('cRansom').textContent='USD 0'; stopCountdown();
+  }
+
+  // Darkweb
+  if(animate && (step===1 || (step===2 && fwd))) playDarkweb(step);
+  else dwStatic(step>=2?2:1);
+
+  // Tekanan eksternal
+  const exts=['ext-1','ext-2','ext-3','ext-4','ext-5'];
+  const setPress = n => { $('pressBar').style.width=(n/5*100)+'%'; $('pressTxt').textContent=`${n} / 5`; };
+  exts.forEach(id=>$(id).classList.remove('active')); setPress(0);
+  if(step===3 && fwd){
+    exts.slice(0,4).forEach((id,i)=>later(()=>{ $(id).classList.add('active'); setPress(i+1); SFX.ring(); }, (400+i*900)*f));
+  } else if(step>=3){ exts.slice(0,4).forEach(id=>$(id).classList.add('active')); setPress(4); }
+  if(step>=4){
+    if(step===4 && fwd){ later(()=>{ $('ext-5').classList.add('active'); setPress(5); SFX.ring(); }, 300); }
+    else { $('ext-5').classList.add('active'); setPress(5); }
+  }
+
+  // Media sosial
+  if(step===4 && fwd){ $('feed').scrollTop=0; later(()=>document.querySelector('.phone').scrollIntoView({behavior:'smooth',block:'center'}),200); playSocial(); }
+  else socialStatic(step>=4);
+
+  // Tenggat
+  if(step===5){ if(animate){ later(()=>{ document.querySelector('.pdp-tl').scrollIntoView({behavior:'smooth',block:'center'}); playPdp(); },300); } else { $('barRansom').style.width='33.33%'; $('barPdp').style.width='100%'; } }
+  else if(step>=2){ $('barRansom').style.width='33.33%'; $('barPdp').style.width= step>=5?'100%':'0'; }
+  else { $('barRansom').style.width='0'; $('barPdp').style.width='0'; }
+
+  document.querySelectorAll('.sub-card').forEach(el=>el.classList.remove('hl'));
+  d.hl.forEach(id=>$(id).classList.add('hl'));
+  if(animate && !fwd && step!==1) SFX.blip();
+}
+
+function jumpTo(s){ stopPlay(); render(s,true); }
+function nextStep(){ stopPlay(); if(step<TOTAL) render(step+1,true); }
+function prevStep(){ stopPlay(); if(step>1) render(step-1,true); }
+function resetSim(){ stopPlay(); stopCountdown(); render(1,true); window.scrollTo({top:0,behavior:'smooth'}); }
+function startPlay(){
+  if(step>=TOTAL){ stopCountdown(); render(1,true); }
+  $('playBtn').textContent='⏸ Jeda';
+  timer=setInterval(()=>{ if(step>=TOTAL){ stopPlay(); showToast('Simulasi selesai.'); return; } render(step+1,true); }, speed===2?5500:10000);
+}
+function stopPlay(){ if(timer){ clearInterval(timer); timer=null; } $('playBtn').textContent='▶ Putar Simulasi'; }
+function togglePlay(){ timer?stopPlay():startPlay(); }
+
+/* ---------- Modal ---------- */
+const DW_TEXT=$('dwText').textContent; let mTimer=null;
+function openDarkwebModal(){
+  stopPlay(); $('dwModal').classList.add('open'); SFX.glitch();
+  const pre=$('dwText'); pre.textContent=''; pre.classList.add('typing'); let i=0,n=0; clearInterval(mTimer);
+  mTimer=setInterval(()=>{ i+=10; pre.textContent=DW_TEXT.slice(0,i); if(++n%3===0) SFX.type(); if(i>=DW_TEXT.length) finishModal(); },16);
+}
+function finishModal(){ clearInterval(mTimer); $('dwText').textContent=DW_TEXT; $('dwText').classList.remove('typing'); }
+function closeDarkwebModal(){ finishModal(); $('dwModal').classList.remove('open'); }
+
+document.addEventListener('keydown', e=>{
+  if($('dwModal').classList.contains('open')){ if(e.key==='Escape') closeDarkwebModal(); return; }
+  if(e.target.tagName==='BUTTON' && e.key===' ') return;
+  if(e.key==='ArrowRight'){ e.preventDefault(); nextStep(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); prevStep(); }
+  else if(e.key===' '){ e.preventDefault(); togglePlay(); }
+  else if(e.key==='m'||e.key==='M'){ toggleSound(); }
+});
+
+render(1,true);
+</script>
+</body>
+</html>

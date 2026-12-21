@@ -1,0 +1,2217 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BNI TTX — Inject 1: Simulasi Insiden Siber Multi-Tab</title>
+  <style>
+    :root {
+      --navy: #082747;
+      --blue: #124b78;
+      --sky: #2877ad;
+      --line: #6b91b5;
+      --red: #c92d3a;
+      --red-dark: #8f1d28;
+      --amber: #d69324;
+      --green: #2c8a67;
+      --pale: #eef5fb;
+      --ink: #18334d;
+      --muted: #5d7185;
+      --white: #ffffff;
+      --bg: #f2f6fa;
+      --card-shadow: 0 6px 20px rgba(10, 40, 70, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(115deg, #061d35, #124b78 65%, #195d91);
+      color: #fff;
+      padding: 18px clamp(16px, 4vw, 44px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(6, 29, 53, 0.2);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+    }
+    .brand-badge {
+      background: #f15a24;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.85;
+      letter-spacing: 0.5px;
+    }
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--red);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.7px;
+      box-shadow: 0 2px 8px rgba(201, 45, 58, 0.35);
+    }
+    .pill.sub {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: none;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1140px;
+      margin: 22px auto 44px;
+      padding: 0 16px;
+    }
+
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .intro h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(21px, 3vw, 29px);
+      line-height: 1.25;
+    }
+    .intro p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #e3edf6;
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      flex: 1 1 160px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--navy);
+      box-shadow: 0 3px 10px rgba(8, 39, 71, 0.12);
+    }
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Controls Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--white);
+      border: 1px solid #d4e1ec;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--card-shadow);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+      transition: transform 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #0f3d62; }
+    .btn:active { transform: scale(0.97); }
+    .btn.secondary {
+      background: #e6eff7;
+      color: var(--navy);
+    }
+    .btn.secondary:hover { background: #d5e4f2; }
+    .btn.danger {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn.danger:hover { background: var(--red-dark); }
+    .btn.active-speed {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .status-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sky);
+      background: var(--pale);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Flowchart Styles */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .node {
+      width: min(100%, 740px);
+      background: var(--white);
+      border: 2px solid #c3d5e4;
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      opacity: 0.4;
+      transform: scale(0.985);
+      transition: all 0.35s ease;
+    }
+    .node.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .node.active-step {
+      box-shadow: 0 0 0 4px rgba(40, 119, 173, 0.25), 0 10px 24px rgba(8, 39, 71, 0.14);
+      border-color: var(--sky);
+    }
+    .node.alert.active-step {
+      box-shadow: 0 0 0 4px rgba(201, 45, 58, 0.22), 0 10px 24px rgba(201, 45, 58, 0.14);
+      border-color: var(--red);
+    }
+    .node .tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: var(--sky);
+      margin-bottom: 5px;
+    }
+    .node h2, .node h3 {
+      margin: 0 0 6px;
+      color: var(--navy);
+      font-size: 18px;
+    }
+    .node p {
+      margin: 0;
+      color: #405970;
+      font-size: 14px;
+    }
+    .node.alert { border-color: #df828a; background: #fffafa; }
+    .node.alert .tag { color: var(--red); }
+    .node.external { border-color: #7aa9ce; background: #f8fbff; }
+    .node.decision { width: min(100%, 600px); text-align: center; border-color: #d6a34e; background: #fffaf0; }
+    .node.end { background: #edf8f3; border-color: #69a88d; text-align: center; }
+
+    .metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .metric {
+      background: #fbe9eb;
+      border: 1px solid #f2c9cd;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 145px;
+    }
+    .metric b {
+      display: block;
+      color: #a51f2c;
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric small { color: #65444a; font-size: 12px; font-weight: 600; }
+
+    .arrow {
+      height: 36px;
+      width: 3px;
+      background: #9bb3c8;
+      position: relative;
+      overflow: hidden;
+    }
+    .arrow::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: -18px;
+      width: 3px;
+      height: 18px;
+      background: var(--red);
+      animation: pulseDown 1.4s infinite linear;
+      opacity: 0;
+    }
+    .arrow.flowing::before { opacity: 1; }
+    @keyframes pulseDown {
+      0% { top: -18px; }
+      100% { top: 36px; }
+    }
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 9px solid #7898b4;
+      margin-bottom: 2px;
+    }
+
+    .branches {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      width: min(100%, 920px);
+      margin: 4px 0;
+    }
+    .branch .node { width: 100%; height: 100%; }
+
+    .merge {
+      height: 30px;
+      width: min(100%, 920px);
+      border-top: 2px solid #7898b4;
+      position: relative;
+    }
+    .merge::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      height: 30px;
+      border-left: 2px solid #7898b4;
+    }
+
+    /* Timeline Summary */
+    .card {
+      background: var(--white);
+      border: 1px solid #d4e1ec;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--card-shadow);
+      margin-top: 20px;
+    }
+    .card h3 {
+      margin: 0 0 12px;
+      color: var(--navy);
+      font-size: 16px;
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .time {
+      background: var(--pale);
+      border: 1px solid #d4e4f2;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .time:hover {
+      background: #e1eef9;
+      transform: translateY(-2px);
+    }
+    .time b { display: block; color: var(--red); margin-bottom: 4px; font-size: 13px; }
+    .time small { color: var(--muted); font-size: 12px; }
+
+    /* Two-column dashboard grid for detail tabs */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .terminal {
+      background: #0b1622;
+      color: #c8e1f5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      border-radius: 12px;
+      padding: 14px;
+      max-height: 290px;
+      overflow-y: auto;
+      line-height: 1.65;
+    }
+    .log-err { color: #ff7b86; font-weight: 700; }
+    .log-warn { color: #ffd166; }
+    .log-ok { color: #6ee7b7; }
+    .log-time { color: #6b91b5; }
+
+    /* CSOC Dashboard Enhancements */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid #d4e1ec;
+      border-top: 4px solid var(--sky);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--card-shadow);
+    }
+    .kpi-card.crit { border-top-color: var(--red); background: #fff9f9; }
+    .kpi-card.warn { border-top-color: var(--amber); background: #fffcf5; }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi-card.crit .kpi-val { color: var(--red); }
+    .kpi-card.warn .kpi-val { color: #b47510; }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .channel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .channel-item {
+      background: #f7fafd;
+      border: 1px solid #dce6ef;
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .channel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .ch-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .ch-badge.down { background: #fbe4e6; color: var(--red); }
+    .ch-badge.deg { background: #fef3d9; color: #a86b0c; }
+    .ch-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2ebf2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ch-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.8s ease;
+    }
+    .ch-bar-fill.red { background: linear-gradient(90deg, #e05260, #c92d3a); }
+    .ch-bar-fill.amber { background: linear-gradient(90deg, #f0b44c, #d69324); }
+    @keyframes pulseDot {
+      0% { r: 5; opacity: 1; }
+      50% { r: 10; opacity: 0.35; }
+      100% { r: 5; opacity: 1; }
+    }
+    .pulse-ring { animation: pulseDot 1.6s infinite ease-in-out; }
+
+    /* Official Email Panel (TLP:RED) */
+    .email-panel {
+      background: var(--white);
+      border: 1px solid #cfdce8;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      margin-top: 20px;
+    }
+    .email-toolbar {
+      background: #0d2b49;
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .email-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .tlp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #c92d3a;
+      color: #ffffff;
+      border: 1px solid #8f1d28;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .tlp-badge::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+    .email-header {
+      background: #f5f9fc;
+      border-bottom: 1px solid #dbe5ee;
+      padding: 14px 20px;
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      row-gap: 6px;
+      column-gap: 10px;
+      font-size: 13px;
+    }
+    .eh-label {
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .eh-val {
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .email-body {
+      padding: 20px 24px;
+      font-size: 14px;
+      color: #20374c;
+    }
+    .email-body p { margin: 0 0 12px; }
+    .email-body ol, .email-body ul { margin: 8px 0 14px 20px; padding: 0; }
+    .email-body li { margin-bottom: 6px; }
+    .ioc-box {
+      background: #fff8f8;
+      border: 1px solid #f0c2c6;
+      border-left: 4px solid #c92d3a;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+    }
+    .ioc-box ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+    .email-note {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      border-top: 1px dashed #d4e0e9;
+      padding-top: 12px;
+      margin-top: 16px;
+    }
+
+    /* Zimbra Web Client Style */
+    .zimbra-shell {
+      background: #ffffff;
+      border: 1px solid #b6c5d4;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      margin-top: 20px;
+      font-family: Tahoma, Arial, Helvetica, sans-serif;
+    }
+    .zimbra-topbar {
+      background: linear-gradient(180deg, #0072c6 0%, #005a9e 100%);
+      color: #fff;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .zimbra-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+    .zimbra-brand span.z-logo {
+      background: #fff;
+      color: #005a9e;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .zimbra-account {
+      font-size: 12px;
+      opacity: 0.92;
+    }
+    .zimbra-toolbar {
+      background: linear-gradient(180deg, #f3f6f9 0%, #e4ebf2 100%);
+      border-bottom: 1px solid #c2d0de;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .z-btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .z-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e9eff5 100%);
+      border: 1px solid #aebfcf;
+      border-radius: 4px;
+      color: #1f3347;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .z-btn:hover { background: #e1ebf5; }
+    .z-btn.primary {
+      background: linear-gradient(180deg, #1b82d2 0%, #0f66ab 100%);
+      border-color: #0d5690;
+      color: #fff;
+    }
+    .z-btn.danger {
+      background: #c92d3a;
+      border-color: #8f1d28;
+      color: #fff;
+    }
+    .zimbra-layout {
+      display: grid;
+      grid-template-columns: 170px 250px 1fr;
+      min-height: 440px;
+    }
+    .zimbra-sidebar {
+      background: #f2f5f8;
+      border-right: 1px solid #cfd9e3;
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+    .z-folder {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 9px;
+      border-radius: 4px;
+      color: #243b53;
+      cursor: pointer;
+      margin-bottom: 2px;
+    }
+    .z-folder:hover { background: #e3ecf5; }
+    .z-folder.active {
+      background: #d2e6f7;
+      color: #004578;
+      font-weight: 700;
+    }
+    .z-count {
+      background: #c92d3a;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .zimbra-list {
+      background: #ffffff;
+      border-right: 1px solid #cfd9e3;
+      overflow-y: auto;
+    }
+    .z-list-head {
+      padding: 8px 12px;
+      background: #eef3f8;
+      border-bottom: 1px solid #d4dde6;
+      font-size: 11px;
+      font-weight: 700;
+      color: #486581;
+      text-transform: uppercase;
+    }
+    .z-msg-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e6edf3;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .z-msg-item:hover { background: #f4f9fd; }
+    .z-msg-item.active {
+      background: #dbeeff;
+      border-left: 3px solid #0072c6;
+    }
+    .z-msg-item.unread .z-msg-sender,
+    .z-msg-item.unread .z-msg-subj { font-weight: 700; }
+    .z-msg-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .z-msg-sender { color: #0f2c47; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .z-msg-time { color: #627d98; font-size: 11px; flex-shrink: 0; }
+    .z-msg-subj { color: #243b53; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .z-msg-snip { color: #627d98; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .zimbra-pane {
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .zimbra-pane .email-header {
+      background: #f8fafc;
+      border-bottom: 1px solid #d9e2ec;
+      padding: 12px 18px;
+    }
+    .zimbra-pane .email-body {
+      padding: 18px 20px;
+      font-size: 13px;
+    }
+
+    /* Social Media Feed */
+    .trending-card {
+      background: linear-gradient(135deg, #0b1929, #183450);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .trend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-top: 10px;
+    }
+    .trend-item.top {
+      background: rgba(201, 45, 58, 0.28);
+      border: 1px solid #f06d78;
+    }
+    .post {
+      background: var(--white);
+      border: 1px solid #dce6ef;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+    .post-head b { color: var(--navy); }
+    .post-head span { color: var(--muted); }
+    .hashtag { color: var(--red); font-weight: 700; }
+
+    /* Enhanced Medsos & Complaint Dashboard Styles */
+    .sentiment-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 10px 0 8px;
+    }
+    .sent-neg { background: #ef4444; width: 82%; }
+    .sent-neu { background: #f59e0b; width: 14%; }
+    .sent-pos { background: #10b981; width: 4%; }
+    .sent-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      opacity: 0.9;
+    }
+    .social-post {
+      display: flex;
+      gap: 11px;
+      background: var(--white);
+      border: 1px solid #dce6ef;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+    .social-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #124b78, #2877ad);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .social-body { flex: 1; min-width: 0; }
+    .social-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .social-meta b { color: var(--navy); }
+    .social-meta span { color: var(--muted); }
+    .social-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .complaint-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .complaint-table th, .complaint-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e3ecf4;
+    }
+    .complaint-table th {
+      background: #f5f9fc;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .pct-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fbe9eb;
+      color: var(--red);
+    }
+
+    /* Toast Notification (no alert) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0b2238;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      color: #718397;
+      font-size: 12px;
+      margin-top: 26px;
+    }
+
+    /* SVG packet animation */
+    @keyframes movePacket {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .dash-flow {
+      stroke-dasharray: 8 6;
+      animation: movePacket 0.9s linear infinite;
+    }
+
+    @media (max-width: 760px) {
+      .branches, .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+      .merge { display: none; }
+      .email-header { grid-template-columns: 1fr; row-gap: 2px; }
+      .zimbra-layout { grid-template-columns: 1fr; }
+      .zimbra-sidebar, .zimbra-list { border-right: 0; border-bottom: 1px solid #cfd9e3; }
+    }
+    @media print {
+      body { background: #fff; }
+      header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .tabs, .controls, .toast, .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-inside: avoid; }
+    }
+
+    /* Dark Theme Variables & Overrides */
+    body.dark {
+      --bg: #0b1320;
+      --white: #132033;
+      --ink: #e2ecf7;
+      --muted: #93a7be;
+      --navy: #f1f5f9;
+      --pale: #192940;
+      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    body.dark .tabs { background: #162438; }
+    body.dark .tab-btn { color: #b6c6d9; }
+    body.dark .tab-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    body.dark .tab-btn.active { background: #0f1b2b; color: #ffffff; }
+    body.dark .controls,
+    body.dark .card,
+    body.dark .kpi-card,
+    body.dark .node,
+    body.dark .social-post { border-color: #253852; }
+    body.dark .node p { color: #b8c9dc; }
+    body.dark .node.alert { background: #2a1820; border-color: #a83c48; }
+    body.dark .node.external { background: #13273e; border-color: #3f76a3; }
+    body.dark .kpi-card.crit { background: #291820; }
+    body.dark .kpi-card.warn { background: #292214; }
+    body.dark .channel-item { background: #101c2d; border-color: #24364e; }
+    body.dark .ch-bar-bg { background: #22334a; }
+    body.dark .btn.secondary { background: #1f324a; color: #e2ecf7; }
+    body.dark .btn.secondary:hover { background: #29415e; }
+    body.dark .metric { background: #3b1922; border-color: #7c2c38; }
+    body.dark .metric b { color: #ff8c97; }
+    body.dark .metric small { color: #e6bfc3; }
+    body.dark .complaint-table th { background: #182940; color: #b6c6d9; }
+    body.dark .complaint-table td { border-bottom-color: #24364e; }
+    body.dark .zimbra-shell { background: #132033; border-color: #283c57; }
+    body.dark .zimbra-toolbar { background: #192a40; border-bottom-color: #283c57; }
+    body.dark .z-btn { background: #223650; border-color: #365070; color: #e2ecf7; }
+    body.dark .zimbra-sidebar { background: #101c2c; border-right-color: #283c57; }
+    body.dark .z-folder { color: #c7d6e6; }
+    body.dark .z-folder:hover { background: #1b2f48; }
+    body.dark .z-folder.active { background: #1f3e61; color: #ffffff; }
+    body.dark .zimbra-list, body.dark .zimbra-pane { background: #132033; border-right-color: #283c57; }
+    body.dark .z-list-head { background: #182940; border-bottom-color: #283c57; color: #b6c6d9; }
+    body.dark .z-msg-item { border-bottom-color: #22344d; }
+    body.dark .z-msg-item:hover { background: #182940; }
+    body.dark .z-msg-item.active { background: #1b3654; }
+    body.dark .z-msg-sender, body.dark .z-msg-subj { color: #e8f1fa; }
+    body.dark .zimbra-pane .email-header { background: #16263b; border-bottom-color: #283c57; }
+    body.dark .email-body { color: #d6e2ee; }
+    body.dark .ioc-box { background: #2a1820; border-color: #7d2d37; }
+
+/* ================= SIMULASI BARU ================= */
+:root{--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--red-soft:#fdebed;--border:#cddbe8;--surface-alt:#f4f8fc}
+body.dark{--red-soft:#351920;--border:#273b56;--surface-alt:#18283f}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes ringA{0%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-14deg)}20%,40%,60%{transform:rotate(14deg)}70%{transform:rotate(0)}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(201,45,58,.4)}50%{box-shadow:0 0 0 9px rgba(201,45,58,0)}}
+@keyframes flyIn{0%{transform:translate(-60px,-30px) scale(.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+body.alarm{animation:alarmFlash .9s ease 1}
+@keyframes alarmFlash{40%{box-shadow:inset 0 0 0 12px rgba(201,45,58,.45)}}
+.progress{flex:1 1 200px;min-width:160px;height:10px;background:var(--pale);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width .5s ease}
+.kbd-hint{font-size:11px;color:var(--muted);width:100%}
+.kbd-hint kbd{font-family:var(--mono);background:var(--pale);border:1px solid #d4e1ec;border-radius:4px;padding:0 5px}
+.story{display:grid;grid-template-columns:160px 1fr;background:var(--white);border:1px solid #d4e1ec;border-radius:14px;box-shadow:var(--card-shadow);overflow:hidden;margin-bottom:18px}
+.story-clock{background:linear-gradient(160deg,#061d35,#124b78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;text-align:center;gap:3px}
+.story-clock .lbl{font-size:10.5px;letter-spacing:1px;opacity:.75;text-transform:uppercase}
+.story-clock .sc-time{font:800 30px/1.05 var(--mono)}
+.story-clock .stepbig{font-size:40px;line-height:1;margin-top:6px}
+.story-body{padding:16px 20px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.story-title{margin:0;font-size:clamp(17px,2vw,21px);color:var(--navy)}
+.story-title small{display:block;font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--red);text-transform:uppercase;margin-bottom:2px}
+.fact{border-radius:10px;padding:11px 14px;border:1px solid #d4e1ec;background:var(--pale)}
+.fact h4{margin:0 0 4px;font-size:12px;color:var(--sky)}
+.fact p{margin:0;font-size:14.5px}
+.what-link{border:0;background:none;color:var(--sky);font-weight:800;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline;align-self:flex-start}
+.fade-in{animation:fadeIn .45s ease}
+.sboard{display:grid;grid-template-columns:230px 1fr 250px;gap:16px;align-items:stretch}
+.spanel{background:var(--white);border:1px solid #d4e1ec;border-radius:14px;overflow:hidden;box-shadow:var(--card-shadow);display:flex;flex-direction:column}
+body.dark .spanel,body.dark .story{border-color:#253852}
+.spanel-head{background:linear-gradient(90deg,#082747,#124b78);color:#fff;padding:10px 15px;font-weight:800;font-size:13.5px}
+.spanel-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:10px}
+.tl-wrap{position:relative;display:flex;flex-direction:column;gap:12px;padding-left:22px}
+.tl-line{position:absolute;left:7px;top:16px;bottom:16px;width:3px;background:#d4e1ec;border-radius:2px;overflow:hidden}
+.tl-line-fill{width:100%;height:0;background:var(--red);transition:height .6s ease}
+.tl-card{position:relative;background:var(--pale);border:1.5px solid #d4e1ec;border-radius:11px;padding:10px 12px;cursor:pointer;transition:all .3s;opacity:.55}
+.tl-card::before{content:'';position:absolute;left:-21px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--white);border:3px solid #d4e1ec;transition:all .3s}
+.tl-card.active{opacity:1;border-color:var(--red);background:var(--red-soft);transform:translateX(3px)}
+.tl-card.active::before{border-color:var(--red);background:var(--red);animation:pulseRed 1.2s infinite}
+.tl-card.done{opacity:1}.tl-card.done::before{border-color:var(--sky);background:var(--sky)}
+.tl-time{font-weight:800;font-size:13px;color:var(--navy);font-family:var(--mono)}
+.tl-card.active .tl-time{color:var(--red)}
+.tl-desc{font-size:12px;margin:2px 0 0;line-height:1.4}
+/* Peta situasi */
+.chan-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chan{background:var(--pale);border:1.5px solid #d4e1ec;border-radius:10px;padding:8px;text-align:center;font-size:11.5px;font-weight:700;color:var(--navy);transition:all .35s;position:relative}
+.chan .e{font-size:22px;display:block}
+.chan .st{display:inline-block;margin-top:3px;font:800 9px var(--mono);padding:1px 6px;border-radius:4px;background:var(--green);color:#fff}
+.chan.down{border-color:var(--red);background:var(--red-soft);animation:shakeX .4s ease}
+.chan.down .st{background:var(--red)}
+.hubmap{position:relative;height:300px;margin-top:6px}
+.hubmap svg{position:absolute;inset:0;width:100%;height:100%}
+.hubmap line{stroke:#c9d8e6;stroke-width:3;stroke-dasharray:7 6;vector-effect:non-scaling-stroke;transition:stroke .3s}
+.hubmap line.on{stroke:var(--red);animation:movePacket .7s linear infinite}
+body.dark .hubmap line{stroke:#2a4262}
+body.dark .hubmap line.on{stroke:var(--red)}
+.src{position:absolute;width:150px;background:var(--white);border:2px solid #d4e1ec;border-radius:12px;padding:9px 8px;text-align:center;transition:all .35s;opacity:.5;z-index:1}
+body.dark .src,body.dark .hub,body.dark .chan{border-color:#2a4262}
+.src .e{font-size:24px;display:inline-block}
+.src b{display:block;font-size:12px;color:var(--navy)}
+.src small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+.src .badge{display:none;margin-top:4px;font:800 10px var(--mono);padding:2px 7px;border-radius:99px;background:var(--red);color:#fff}
+.src.on{opacity:1;border-color:var(--red);background-image:linear-gradient(var(--red-soft),var(--red-soft));animation:pop .45s ease}
+.src.on .badge{display:inline-block}
+.src.on .e{animation:ringA 1.2s ease-in-out 2}
+.src.ext.on{border-color:#3f76a3;background-image:linear-gradient(rgba(40,119,173,.12),rgba(40,119,173,.12))}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;background:linear-gradient(135deg,#082747,#124b78);color:#fff;border-radius:14px;padding:12px 8px;text-align:center;z-index:2;box-shadow:0 8px 20px rgba(8,39,71,.3)}
+.hub .e{font-size:28px;display:block}
+.hub b{font-size:12.5px}
+.hub small{display:block;font-size:10.5px;opacity:.85}
+.hub.hot{animation:pulseRed 1.2s infinite}
+.envelope{position:absolute;right:28%;top:32%;font-size:22px;opacity:0;z-index:3}
+.envelope.fly{animation:envFly 1.4s ease forwards}
+@keyframes envFly{0%{right:12%;top:14%;opacity:0;transform:scale(.6)}20%{opacity:1}100%{right:40%;top:42%;opacity:0;transform:scale(1)}}
+.thought{position:absolute;left:1%;top:-4px;background:var(--white);border:1.5px dashed var(--amber);color:#a86d0a;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .3s;z-index:3}
+.thought.on{opacity:1}
+.press{background:var(--pale);border:1px solid #d4e1ec;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+body.dark .press,body.dark .fact,body.dark .tl-card{border-color:#253852}
+.press small{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.press-bar{flex:1;height:10px;border-radius:99px;background:var(--white);border:1px solid #d4e1ec;overflow:hidden}
+.press-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width .6s ease}
+.press b{font:800 12px var(--mono);color:var(--red);white-space:nowrap}
+.gloss-item{display:flex;gap:9px;align-items:flex-start;background:var(--pale);border:1px solid #d4e1ec;border-radius:10px;padding:8px 10px;transition:all .3s}
+body.dark .gloss-item{border-color:#253852}
+.gloss-item.hl{border-color:var(--red);background:var(--red-soft);transform:translateX(-3px)}
+.gloss-item .gi{font-size:17px;line-height:1.2}
+.gloss-item b{display:block;font-size:12.5px;color:var(--navy)}
+.gloss-item small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
+.fc-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
+.fc{position:relative;background:var(--white);border:1.5px solid #d4e1ec;border-radius:11px;padding:10px;text-align:center;cursor:pointer;opacity:.6;transition:all .25s}
+body.dark .fc{border-color:#253852}
+.fc:not(:last-child)::after{content:'➜';position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted)}
+.fc.done{opacity:1;border-color:var(--sky)}
+.fc.active{opacity:1;border-color:var(--red);background:var(--red-soft);transform:translateY(-3px);box-shadow:0 0 0 3px rgba(201,45,58,.15)}
+.fc.done:not(:last-child)::after,.fc.active:not(:last-child)::after{color:var(--red)}
+.fc .n{display:block;font:800 10px var(--mono);color:var(--muted)}
+.fc.active .n{color:var(--red)}
+.fc .t{display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-top:3px;line-height:1.3}
+/* Perbaikan ukuran grafik SVG (atribut height=auto tidak valid) */
+.card svg,.tab-panel > .card svg{display:block;width:100%;height:auto;max-width:100%}
+/* Animasi tab detail */
+.chart-line{stroke-dasharray:900;stroke-dashoffset:0}
+.chart-line.draw{animation:drawLine 2.2s ease forwards}
+@keyframes drawLine{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+.chart-area.draw{animation:areaIn 2.2s ease forwards}
+@keyframes areaIn{0%,40%{opacity:0}100%{opacity:1}}
+.zimbra-pane.arrive{animation:fadeIn .6s ease}
+.sim-mark{display:inline-block;font:800 10px var(--mono);letter-spacing:1px;padding:3px 8px;border-radius:6px;background:#fff3cd;color:#8a6100;border:1px solid #e9c46a}
+.terminal div{animation:fadeIn .3s ease}
+/* Tab utama tambahan */
+.tab-btn.awam-btn .new{font-size:9.5px;background:var(--red);color:#fff;border-radius:99px;padding:1px 6px}
+/* ===== Penjelasan awam ===== */
+.awam{--surface:#ffffff;--surface-alt:#f4f8fc;--border:#cddbe8;--navy:#082747;--blue:#124b78;--blue-light:#2877ad;--red:#c92d3a;--red-soft:#fdebed;--amber:#d69324;--amber-soft:#fff8e8;--green:#2c8a67;--green-soft:#e8f6ef;--ink:#16304a;--muted:#5a7086;--shadow:0 6px 20px rgba(10,40,70,.08)}
+body.dark .awam{--surface:#132033;--surface-alt:#18283f;--border:#273b56;--navy:#e8f1fa;--blue:#3c8cc7;--blue-light:#5ba4db;--red:#e4505c;--red-soft:#351920;--amber:#e6b65c;--amber-soft:#332814;--green:#45b88d;--green-soft:#163026;--ink:#dce7f2;--muted:#8fa5bd;--shadow:0 8px 26px rgba(0,0,0,.38)}
+.awam-wrap{display:flex;flex-direction:column;gap:16px}
+.awam-intro{font-size:13px;line-height:1.55;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--ink)}
+.awam-nav{display:flex;gap:8px;flex-wrap:wrap}
+.anav{flex:1 1 170px;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px;font-weight:800;font-size:12.5px;cursor:pointer}
+.anav .n{font:800 10px var(--mono);opacity:.6;margin-right:4px}
+.anav.on{background:var(--blue-light);color:#fff;border-color:var(--blue-light)}
+.awam-topic{display:none;flex-direction:column;gap:16px}
+.awam-topic.on{display:flex;animation:fadeIn .35s ease}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 12px);opacity:0}}
+@keyframes travelBack{0%{left:calc(100% - 12px);opacity:0}12%{opacity:1}88%{opacity:1}100%{left:0;opacity:0}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(201,45,58,.4)}50%{box-shadow:0 0 0 8px rgba(201,45,58,0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes magScan{0%{left:-20px;top:4px}50%{left:70%;top:30px}100%{left:-20px;top:4px}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.awam .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.awam .panel-head{background:linear-gradient(90deg,#082747,#124b78);color:#fff;padding:10px 15px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.awam .panel-head .replay{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:7px;padding:4px 10px;font-weight:700;font-size:11.5px;cursor:pointer}
+.awam .panel-body{padding:14px;flex:1;display:flex;flex-direction:column;gap:12px}
+.awam .topic-hero{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.awam .th-ico{width:68px;height:68px;border-radius:16px;background:linear-gradient(135deg,#082747,#124b78);display:flex;align-items:center;justify-content:center;font-size:36px}
+.awam .th-ico span{display:inline-block;animation:bob 1.4s ease-in-out infinite}
+.awam .topic-hero h2{margin:0;font-size:clamp(18px,2.2vw,22px);color:var(--navy)}
+.awam .topic-hero p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.awam .th-date{font:800 11px var(--mono);background:var(--red);color:#fff;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.awam .topic-body{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.awam .stage-panel .panel-body{gap:10px}
+.awam .illu{font:700 9.5px var(--mono);color:var(--amber);border:1px solid var(--amber);border-radius:99px;padding:1px 7px;text-transform:none;letter-spacing:0;background:var(--surface)}
+.awam .scene{position:relative;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:14px;min-height:250px;overflow:hidden}
+.awam .caps{list-style:none;margin:0;padding:0;counter-reset:c;display:flex;flex-direction:column;gap:5px}
+.awam .caps li{counter-increment:c;position:relative;padding:6px 10px 6px 34px;border:1px solid var(--border);border-radius:8px;background:var(--surface-alt);font-size:12.5px;opacity:.4;transition:all .35s}
+.awam .caps li::before{content:counter(c);position:absolute;left:8px;top:6px;width:19px;height:19px;border-radius:50%;background:var(--border);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.awam .caps li.on{opacity:1}
+.awam .caps li.on::before{background:var(--blue-light)}
+.awam .caps li.cur{border-color:var(--red);background:var(--red-soft)}
+.awam .caps li.cur::before{background:var(--red)}
+.awam .info-col{display:flex;flex-direction:column;gap:12px}
+.awam .ibox{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.awam .ibox h4{margin:0 0 6px;font-size:13px;color:var(--navy)}
+.awam .ibox p,.awam .ibox ul{margin:0;font-size:12.5px;line-height:1.5}
+.awam .ibox ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.awam .ibox.scen{border-left:4px solid var(--red)}
+.awam .ibox.ana{border-left:4px solid var(--amber);background:var(--amber-soft)}
+.awam .ibox.why{border-left:4px solid var(--navy)}
+.awam .ibox.good{border-left:4px solid var(--green)}
+.awam .rv{transition:all .45s ease}
+.awam .rv:not(.on){opacity:0;transform:translateY(8px) scale(.96)}
+.awam .dimmer{transition:all .45s}
+.awam .dimmer:not(.on){opacity:.25;filter:grayscale(.7)}
+.awam .row3{display:grid;grid-template-columns:1fr 54px 1fr 54px 1fr;align-items:center;gap:4px}
+.awam .box{background:var(--surface);border:2px solid var(--border);border-radius:11px;padding:9px 6px;text-align:center;font-size:11px;font-weight:700;color:var(--navy);position:relative;transition:all .45s}
+.awam .box .e{font-size:26px;display:block;line-height:1.15}
+.awam .box small{display:block;font-size:9.5px;color:var(--muted);font-weight:700}
+.awam .box.red{border-color:var(--red);background:var(--red-soft)}
+.awam .box.green{border-color:var(--green);background:var(--green-soft)}
+.awam .wire{position:relative;height:4px;background:var(--border);border-radius:9px}
+.awam .wire i{position:absolute;top:-4px;left:0;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);opacity:0}
+.awam .wire.on{background:var(--red)}
+.awam .wire.on i{animation:travel 1.2s linear infinite}
+.awam .wire.back.on i{animation:travelBack 1.2s linear infinite;background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.awam .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;border:1px solid var(--red);color:var(--red);background:var(--red-soft)}
+.awam .chip.green{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.awam .chip.amber{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.awam .chip.blue{border-color:var(--blue-light);color:var(--blue-light);background:var(--surface)}
+.awam .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.awam .code{background:#0d1420;color:#c9d7e8;border-radius:8px;padding:8px 10px;font:10.5px/1.55 var(--mono);text-align:left;position:relative;overflow:hidden}
+.awam .code .ln{display:block;white-space:nowrap}
+.awam .code .bugline{transition:all .4s}
+.awam .on.bugline,.awam .code .bugline.on{background:rgba(201,45,58,.35);color:#ffb3ba}
+.awam .magnifier{position:absolute;font-size:20px;top:6px;left:-30px;transition:none}
+.awam .scan .magnifier{animation:magScan 2s ease-in-out infinite}
+@keyframes magScan{0%{left:-20px;top:4px}50%{left:70%;top:30px}100%{left:-20px;top:4px}}
+.awam .patch{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px}
+.awam .patch .day{width:64px;border-radius:10px;overflow:hidden;border:2px solid var(--red);text-align:center;background:var(--surface)}
+.awam .patch .day b{display:block;background:var(--red);color:#fff;font-size:10px;padding:2px}
+.awam .patch .day span{display:block;font:900 24px/1.2 var(--mono);color:var(--red)}
+.awam .mail{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;overflow:hidden;font-size:12px}
+.awam .mail-top{background:var(--navy);color:var(--surface);padding:6px 10px;font-weight:800;font-size:11.5px;display:flex;justify-content:space-between}
+.awam body.dark .mail-top{background:#1b3554;color:#fff}
+.awam .mail-row{padding:6px 10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px}
+.awam .mail-row.new{font-weight:800;background:var(--amber-soft)}
+.awam .mail-body{padding:14px 12px 10px;border-top:1px solid var(--border);line-height:2.2}
+.awam .flag{position:relative}
+.awam .flag.on{background:rgba(201,45,58,.15);outline:2px solid var(--red);border-radius:4px}
+.awam .flag .ft{position:absolute;right:-4px;top:-14px;font-size:9.5px;font-weight:900;color:#fff;background:var(--red);border-radius:99px;padding:0 6px;opacity:0;transition:opacity .3s;white-space:nowrap}
+.awam .flag.on .ft{opacity:1}
+.awam .fakebtn{display:inline-block;background:var(--blue);color:#fff;border-radius:6px;padding:4px 10px;font-weight:800;font-size:11px;margin-top:6px}
+.awam .login{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:10px;font-size:11.5px;display:flex;flex-direction:column;gap:6px}
+.awam .login .url{font:10.5px var(--mono);background:var(--surface-alt);border-radius:6px;padding:3px 7px;color:var(--red)}
+.awam .login .inp{border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-family:var(--mono);min-height:26px}
+.awam .cursor{display:inline-block;width:6px;background:var(--ink);animation:blink .8s steps(1) infinite}
+.awam .hookline{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px}
+.awam .hookline .wire{flex:1;max-width:220px}
+.awam .mini{border:1px solid var(--border);border-radius:8px;overflow:hidden;font:10.5px/1.4 var(--mono);background:var(--surface);text-align:left}
+.awam .mini-h{background:var(--surface-alt);padding:3px 7px;font-weight:700;color:var(--muted)}
+.awam .mini-r{padding:3px 7px;border-top:1px solid var(--border)}
+.awam .mini-r.bad{background:var(--red-soft);color:var(--red);font-weight:800}
+.awam .mini-r.bad em{font-style:normal;font-size:9px;background:var(--red);color:#fff;border-radius:99px;padding:0 5px;margin-left:4px}
+.awam .bk3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.awam .bk3 .box{font-size:11px}
+.awam .bk3 .box.on{border-color:var(--red);background:var(--red-soft)}
+.awam .bk3 .t{font-size:15px;letter-spacing:3px;opacity:0;transition:opacity .4s}
+.awam .bk3 .box.on .t{opacity:1}
+.awam .lat{position:relative;height:300px}
+.awam .lat svg{position:absolute;inset:0;width:100%;height:100%}
+.awam .lat line{stroke:var(--border);stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:6 5;transition:stroke .4s}
+.awam .lat line.on{stroke:var(--red);stroke-dasharray:none}
+.awam .lnode{position:absolute;transform:translate(-50%,-50%);width:96px;text-align:center;background:var(--surface);border:2px solid var(--border);border-radius:11px;padding:6px 4px;font-size:10.5px;font-weight:800;color:var(--navy);transition:all .45s;z-index:1}
+.awam .lnode .e{font-size:22px;display:block}
+.awam .lnode.on{border-color:var(--red);background:var(--red-soft)}
+.awam .lnode.on::after{content:'🔑';position:absolute;top:-10px;right:-8px;font-size:14px;animation:pop .35s ease}
+.awam .latk{position:absolute;transform:translate(-50%,-115%);font-size:26px;z-index:3;transition:left 1s ease,top 1s ease;left:10%;top:50%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.awam .latk span{display:inline-block;animation:bob .9s ease-in-out infinite}
+.awam .ex-chart{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px}
+.awam .ex-chart svg{width:100%;height:90px;display:block}
+.awam .ex-chart .thr{stroke:var(--amber);stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.awam .ex-chart .trf{fill:none;stroke:var(--red);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-dasharray:1000;stroke-dashoffset:1000}
+.awam .ex-chart.on .trf{animation:draw 5s linear forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.awam .ex-legend{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700}
+.awam .pile{font-size:15px;letter-spacing:1px;min-height:20px}
+.awam .fw{font-size:26px;display:block}
+.awam .srvgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.awam .sv{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;text-align:center;padding:6px 2px;font-size:18px;position:relative;transition:all .3s}
+.awam .sv.lock{border-color:var(--red);background:var(--red-soft)}
+.awam .sv.lock::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(201,45,58,.18);animation:pop .35s ease}
+.awam .sv .note{position:absolute;right:-4px;top:-6px;font-size:12px;opacity:0;transition:opacity .3s}
+.awam .sv.noted .note{opacity:1}
+.awam .enc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.awam .ram{height:10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-top:4px}
+.awam .ram i{display:block;height:100%;width:100%;background:var(--green);transition:width 1.4s ease,background .4s}
+.awam .ram.wiped i{width:0;background:var(--red)}
+.awam .dwcard{background:#0a0f18;color:#ffccd2;border:1px solid #7d2530;border-radius:10px;padding:9px 11px;font:11px/1.5 var(--mono)}
+.awam .dwcard b{color:#ff6b78}
+.awam .threats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.awam .threat{border:2px solid var(--red);border-radius:10px;padding:8px;text-align:center;font-size:11.5px;font-weight:800;color:var(--red);background:var(--red-soft)}
+.awam .threat .e{font-size:22px;display:block}
+.awam .box.red{background-color:var(--surface);background-image:linear-gradient(var(--red-soft),var(--red-soft))}
+.awam .box.green{background-color:var(--surface);background-image:linear-gradient(var(--green-soft),var(--green-soft))}
+/* A: CSOC */
+.awam .gauge{display:flex;align-items:center;gap:10px;margin-top:10px}
+.awam .gauge-bar{flex:1;height:14px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.awam .gauge-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width 1.6s ease}
+.awam .gauge b{font:900 18px var(--mono);color:var(--red);min-width:70px;text-align:right}
+.awam .bubble{display:inline-block;background:var(--surface);border:1.5px dashed var(--amber);color:var(--amber);border-radius:14px;padding:4px 10px;font-size:11.5px;font-weight:800}
+/* B: TLP */
+.awam .tlpgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.awam .tlp{border-radius:10px;padding:8px;text-align:center;color:#fff;font-size:10.5px;line-height:1.35}
+.awam .tlp b{display:block;font:900 13px var(--mono);letter-spacing:.5px;margin-bottom:3px}
+.awam .tlp.red{background:#c92d3a}.awam .tlp.amb{background:#d69324}.awam .tlp.grn{background:#2c8a67}.awam .tlp.clr{background:#5a7086}
+.awam .tlp.dim{opacity:.25;filter:grayscale(.6)}
+.awam .tlp.focus{box-shadow:0 0 0 4px rgba(201,45,58,.35);transform:translateY(-3px);transition:all .3s}
+.awam .who{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}
+.awam .who .box{width:120px}
+.awam .blocked{font-size:24px;color:var(--red);font-weight:900}
+/* C: beaconing */
+.awam .beacon-row{display:grid;grid-template-columns:1fr 1.4fr 110px 1.4fr 1fr;gap:4px;align-items:center}
+.awam .lane{position:relative;height:30px}
+.awam .lane::before{content:'';position:absolute;left:0;right:0;top:13px;height:4px;border-radius:9px;background:var(--border)}
+.awam .lane.on::before{background:var(--red)}
+.awam .pulse{position:absolute;top:9px;left:0;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);opacity:0}
+.awam .lane.beat .pulse{animation:beat 1.2s linear infinite}
+.awam .lane.big .pulse{width:26px;height:16px;top:7px;border-radius:5px;animation:beat 1.2s linear infinite}
+@keyframes beat{0%{left:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:calc(100% - 12px);opacity:0}}
+.awam .sensor .e{animation:none}
+.awam .sensor.on{border-color:var(--blue-light);background-image:linear-gradient(rgba(40,119,173,.14),rgba(40,119,173,.14))}
+.awam .sensor.on .e{animation:bob .8s ease-in-out infinite}
+.awam .hb{display:flex;gap:4px;justify-content:center;margin-top:10px;align-items:flex-end;height:46px}
+.awam .hb i{width:10px;background:var(--red);border-radius:3px 3px 0 0;height:0;transition:height .3s}
+/* D: publik */
+.awam .pub{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.awam .pubc{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:10px;text-align:center;transition:all .35s}
+.awam .pubc.on{border-color:var(--red);background-image:linear-gradient(var(--red-soft),var(--red-soft))}
+.awam .pubc .e{font-size:26px;display:inline-block}
+.awam .pubc.on .e{animation:ringA 1s ease-in-out 3}
+.awam .pubc b{display:block;font:900 20px var(--mono);color:var(--red)}
+.awam .pubc small{font-size:11px;color:var(--muted);font-weight:700}
+.awam .sent{height:12px;border-radius:99px;overflow:hidden;display:flex;background:var(--surface);border:1px solid var(--border);margin-top:10px}
+.awam .sent i{display:block;height:100%;width:0;transition:width 1.4s ease}
+@media(max-width:1000px){.sboard{grid-template-columns:1fr}.fc-row{grid-template-columns:repeat(2,1fr)}.fc::after{display:none}.story{grid-template-columns:1fr}.hubmap{height:380px}.awam .tlpgrid,.awam .pub{grid-template-columns:repeat(2,1fr)}.awam .beacon-row{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">BNI</span>
+    <div>
+      TABLE TOP EXERCISE
+      <small>SIMULASI INSIDEN SIBER · MULTI-TAB INTERAKTIF</small>
+    </div>
+  </div>
+  <div class="pill-group">
+    <button class="pill sub no-print" id="themeToggle" onclick="toggleTheme()" style="cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,0.3)">🌙 Dark Mode</button>
+    <span class="pill sub">Minggu, 20 Des 2026</span>
+    <span class="pill">INJECT 1</span>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <div>
+      <h1>Tekanan Eksternal, Komplain Publik, &amp; Notifikasi BSSN</h1>
+      <p>Table Top Exercise (TTX) · Inject 1 · Minggu, 20 Desember 2026 (07.00 – 08.30 WIB) · Kronologi insiden, log CSOC 04.10, email resmi BSSN (TLP:RED), dan tren media sosial #BNIDOWN.</p>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs" role="tablist" aria-label="Navigasi Simulasi">
+    <button class="tab-btn active" data-tab="tab-flow" onclick="switchTab('tab-flow')">1. ▶ Simulasi (Fakta)</button>
+    <button class="tab-btn" data-tab="tab-csoc" onclick="switchTab('tab-csoc')">2. Transaksi Gagal 04.10</button>
+    <button class="tab-btn" data-tab="tab-bssn" onclick="switchTab('tab-bssn')">3. Notifikasi BSSN</button>
+    <button class="tab-btn" data-tab="tab-medsos" onclick="switchTab('tab-medsos')">4. Medsos &amp; #BNIDOWN</button>
+    <button class="tab-btn" data-tab="tab-aduan" onclick="switchTab('tab-aduan')">5. Laporan Aduan</button>
+    <button class="tab-btn awam-btn" data-tab="tab-awam" onclick="switchTab('tab-awam')">6. 📘 Penjelasan Awam <span class="new">BARU</span></button>
+  </nav>
+
+  <!-- TAB 1: ALUR SIMULASI -->
+  <section id="tab-flow" class="tab-panel active">
+    <div class="controls">
+      <div class="btn-row">
+        <button class="btn danger" id="btnPlay" onclick="togglePlay()">▶ Putar Simulasi</button>
+        <button class="btn secondary" onclick="stepPrev()">◀ Sebelumnya</button>
+        <button class="btn secondary" onclick="stepNext()">Berikutnya ▶</button>
+        <button class="btn secondary" onclick="resetFlow()">↺ Ulangi</button>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progFill"></div></div>
+      <div class="btn-row">
+        <button class="btn secondary active-speed" id="spd1" onclick="setSpeed(1)">Pelan</button>
+        <button class="btn secondary" id="spd2" onclick="setSpeed(2)">Cepat</button>
+        <button class="btn secondary" id="soundBtn" onclick="toggleSound()">🔊 Suara: Nyala</button>
+        <span class="status-chip" id="stepStatus">Langkah 1 / 5</span>
+      </div>
+      <div class="kbd-hint">Pintasan: <kbd>Spasi</kbd> putar/jeda · <kbd>←</kbd> <kbd>→</kbd> pindah langkah · <kbd>M</kbd> suara</div>
+    </div>
+
+    <section class="story" aria-live="polite">
+      <div class="story-clock"><div class="lbl" id="clockTop">Pukul</div><div class="sc-time" id="clock">—</div><div class="lbl" id="clockUnit">WIB</div><div class="stepbig" id="storyIcon">📉</div></div>
+      <div class="story-body" id="storyBody">
+        <h2 class="story-title" id="storyTitle"><small>Langkah 1</small>…</h2>
+        <div class="fact"><h4>📌 Fakta</h4><p id="sFact"></p></div>
+        <button type="button" class="what-link" id="whatLink" onclick="openTopic(TOPIC_OF[cur-1])">📘 Apa maksudnya? Lihat penjelasan &amp; animasinya →</button>
+      </div>
+    </section>
+
+    <div class="sboard">
+      <div class="spanel">
+        <div class="spanel-head">🕒 Linimasa Kejadian</div>
+        <div class="spanel-body">
+          <div class="tl-wrap">
+            <div class="tl-line"><div class="tl-line-fill" id="tlFill"></div></div>
+            <div class="tl-card" id="tl-2" onclick="jumpTo(2)"><div class="tl-time">04.10 WIB</div><p class="tl-desc">CSOC menerima lonjakan alarm transaksi gagal, awalnya diasumsikan gangguan jaringan biasa.</p></div>
+            <div class="tl-card" id="tl-3" onclick="jumpTo(3)"><div class="tl-time">05.00 WIB</div><p class="tl-desc">BSSN mengirim email resmi (TLP:RED) ke <code>ttis@bni.co.id</code> terkait lalu lintas data keluar mencurigakan.</p></div>
+            <div class="tl-card" id="tl-4" onclick="jumpTo(4)"><div class="tl-time">07.00 WIB</div><p class="tl-desc">Pengaduan Call Center meningkat tajam: 18.500 panggilan dan 42.000 pesan.</p></div>
+            <div class="tl-card" id="tl-5" onclick="jumpTo(5)"><div class="tl-time">07.00 WIB</div><p class="tl-desc"><b>#BNIDOWN</b> menjadi trending nomor satu nasional.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spanel">
+        <div class="spanel-head">🗺️ Peta Situasi — Tekanan dari Segala Arah</div>
+        <div class="spanel-body">
+          <div class="chan-row">
+            <div class="chan" id="ch-0"><span class="e">📱</span>Mobile Banking<br><i class="st">NORMAL</i></div>
+            <div class="chan" id="ch-1"><span class="e">🏧</span>ATM<br><i class="st">NORMAL</i></div>
+            <div class="chan" id="ch-2"><span class="e">🌐</span>Internet Banking<br><i class="st">NORMAL</i></div>
+          </div>
+          <div class="hubmap">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line id="ln-csoc" x1="16" y1="18" x2="50" y2="50"/>
+              <line id="ln-bssn" x1="84" y1="18" x2="50" y2="50"/>
+              <line id="ln-call" x1="16" y1="82" x2="50" y2="50"/>
+              <line id="ln-med" x1="84" y1="82" x2="50" y2="50"/>
+            </svg>
+            <div class="src" id="src-csoc" style="left:0;top:0"><span class="thought" id="thought">💭 gangguan jaringan biasa?</span><span class="e">🛡️</span><b>CSOC</b><small>internal · 04.10 WIB</small><span class="badge">🚨 alarm transaksi gagal</span></div>
+            <div class="src ext" id="src-bssn" style="right:0;top:0"><span class="e">🏛️</span><b>BSSN</b><small>eksternal · 05.00 WIB</small><span class="badge">✉️ TLP:RED</span></div>
+            <div class="src" id="src-call" style="left:0;bottom:0"><span class="e">📞</span><b>Call Center</b><small>nasabah · 07.00 WIB</small><span class="badge" id="callBadge">18.500 · 42.000</span></div>
+            <div class="src ext" id="src-med" style="right:0;bottom:0"><span class="e">📱</span><b>Media Sosial</b><small>publik · 07.00 WIB</small><span class="badge">#BNIDOWN #1</span></div>
+            <div class="envelope" id="env">✉️</div>
+            <div class="hub" id="hub"><span class="e">🏦</span><b>BNI · TTIS</b><small id="hubTxt">menunggu informasi</small></div>
+          </div>
+          <div class="press"><small>Tekanan pada TTIS</small><div class="press-bar"><i id="pressBar"></i></div><b id="pressTxt">0 / 4 sumber</b></div>
+        </div>
+      </div>
+
+      <div class="spanel">
+        <div class="spanel-head">📖 Keterangan Istilah</div>
+        <div class="spanel-body">
+          <div class="gloss-item" id="gl-csoc"><span class="gi">🛡️</span><div><b>CSOC</b><small>Cyber Security Operation Center — pusat pemantauan keamanan siber bank.</small></div></div>
+          <div class="gloss-item" id="gl-ttis"><span class="gi">🚑</span><div><b>TTIS</b><small>Tim Tanggap Insiden Siber yang menangani insiden.</small></div></div>
+          <div class="gloss-item" id="gl-tlp"><span class="gi">🔴</span><div><b>TLP:RED</b><small>Label informasi: hanya untuk penerima yang disebut, tidak boleh disebarkan.</small></div></div>
+          <div class="gloss-item" id="gl-out"><span class="gi">📤</span><div><b>Outbound Traffic</b><small>Lalu lintas data yang keluar dari jaringan bank ke internet.</small></div></div>
+          <div class="gloss-item" id="gl-c2"><span class="gi">🕹️</span><div><b>C2 (Command &amp; Control)</b><small>Server milik penyerang untuk mengendalikan sistem yang disusupi.</small></div></div>
+          <div class="gloss-item" id="gl-trend"><span class="gi">📈</span><div><b>Trending</b><small>Topik yang paling banyak dibicarakan di media sosial.</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-row">
+      <div class="fc" id="fc-1" onclick="jumpTo(1)"><span class="n">LANGKAH 1</span><div style="font-size:20px">📉</div><span class="t">Gangguan layanan perbankan terindikasi</span></div>
+      <div class="fc" id="fc-2" onclick="jumpTo(2)"><span class="n">LANGKAH 2 · 04.10</span><div style="font-size:20px">🚨</div><span class="t">Alarm transaksi gagal di CSOC</span></div>
+      <div class="fc" id="fc-3" onclick="jumpTo(3)"><span class="n">LANGKAH 3 · 05.00</span><div style="font-size:20px">✉️</div><span class="t">Notifikasi BSSN (TLP:RED)</span></div>
+      <div class="fc" id="fc-4" onclick="jumpTo(4)"><span class="n">LANGKAH 4 · 07.00</span><div style="font-size:20px">📞</div><span class="t">Lonjakan pengaduan Call Center</span></div>
+      <div class="fc" id="fc-5" onclick="jumpTo(5)"><span class="n">LANGKAH 5 · 07.00</span><div style="font-size:20px">📱</div><span class="t">#BNIDOWN trending #1 nasional</span></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TRANSAKSI GAGAL 04.10 -->
+  <section id="tab-csoc" class="tab-panel">
+    <!-- 4 Kartu KPI Real-Time -->
+    <div class="kpi-grid">
+      <div class="kpi-card crit">
+        <div class="kpi-label">Tingkat Kegagalan</div>
+        <div class="kpi-val">78,4%</div>
+        <div class="kpi-sub">▲ +77,8% sejak 04.10 WIB</div>
+      </div>
+      <div class="kpi-card crit">
+        <div class="kpi-label">Transaksi Gagal</div>
+        <div class="kpi-val" id="kpiFailedTx">14.280</div>
+        <div class="kpi-sub">Periode 04.10 – 04.30 WIB</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Rata-rata Latensi</div>
+        <div class="kpi-val">4.820 ms</div>
+        <div class="kpi-sub">Normal: &lt; 350 ms</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Kanal Terdampak</div>
+        <div class="kpi-val">4 / 4</div>
+        <div class="kpi-sub">Status: Eskalasi Prioritas</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px">
+      <div class="card" style="margin-top:0">
+        <h3>Grafik Rasio Transaksi Gagal (04.00 – 04.30 WIB)</h3>
+        <svg viewBox="0 0 420 215" width="100%" aria-label="Grafik Lonjakan Transaksi Gagal">
+          <defs>
+            <linearGradient id="failArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c92d3a" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#c92d3a" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="420" height="215" rx="10" fill="#f7fafd" stroke="#d9e5f0"/>
+          <line x1="42" y1="30" x2="42" y2="175" stroke="#9bb3c8" stroke-width="1.5"/>
+          <line x1="42" y1="175" x2="395" y2="175" stroke="#9bb3c8" stroke-width="1.5"/>
+          <!-- Grid horizontal -->
+          <line x1="42" y1="130" x2="395" y2="130" stroke="#e2ecf5" stroke-dasharray="4"/>
+          <line x1="42" y1="85" x2="395" y2="85" stroke="#e2ecf5" stroke-dasharray="4"/>
+          <line x1="42" y1="40" x2="395" y2="40" stroke="#e2ecf5" stroke-dasharray="4"/>
+          <!-- Threshold -->
+          <line x1="42" y1="115" x2="395" y2="115" stroke="#d69324" stroke-dasharray="6 4" stroke-width="1.5"/>
+          <text x="292" y="109" fill="#b47510" font-size="10" font-weight="700">Ambang Normal</text>
+          <!-- Area under curve -->
+          <polygon class="chart-area" fill="url(#failArea)"
+            points="42,175 42,166 90,164 138,162 175,148 210,80 250,48 300,44 350,42 390,40 390,175"/>
+          <!-- Failure Curve -->
+          <polyline class="chart-line" fill="none" stroke="#c92d3a" stroke-width="3"
+            points="42,166 90,164 138,162 175,148 210,80 250,48 300,44 350,42 390,40"/>
+          <!-- Highlight 04.10 -->
+          <circle cx="175" cy="148" r="9" fill="#c92d3a" opacity="0.25" class="pulse-ring"/>
+          <circle cx="175" cy="148" r="5" fill="#c92d3a"/>
+          <text x="150" y="194" fill="#c92d3a" font-size="10" font-weight="800">04.10 WIB</text>
+          <text x="42" y="194" fill="#5d7185" font-size="10">04.00</text>
+          <text x="360" y="194" fill="#5d7185" font-size="10">04.30</text>
+          <text x="10" y="44" fill="#5d7185" font-size="10">90%</text>
+          <text x="10" y="133" fill="#5d7185" font-size="10">25%</text>
+          <text x="15" y="176" fill="#5d7185" font-size="10">0%</text>
+        </svg>
+        <p style="font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.5">
+          Lonjakan kegagalan transaksi terdeteksi pertama kali pada <strong>04.10 WIB</strong> dan mencapai puncaknya pada 04.22 WIB sebelum terhubung dengan temuan trafik anomali eksternal.
+        </p>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <h3>Dampak Per Kanal Layanan (04.25 WIB)</h3>
+        <div class="channel-list">
+          <div class="channel-item">
+            <div class="channel-head"><span>📱 Mobile Banking API</span><span class="ch-badge down">KRITIS · 88% GAGAL</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill red" style="width:88%"></div></div>
+          </div>
+          <div class="channel-item">
+            <div class="channel-head"><span>🏧 ATM Switching</span><span class="ch-badge down">KRITIS · 74% GAGAL</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill red" style="width:74%"></div></div>
+          </div>
+          <div class="channel-item">
+            <div class="channel-head"><span>🌐 Internet Banking</span><span class="ch-badge down">GANGGUAN · 69% GAGAL</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill red" style="width:69%"></div></div>
+          </div>
+          <div class="channel-item">
+            <div class="channel-head"><span>💳 QRIS &amp; Transfer Antarbank</span><span class="ch-badge deg">MELAMBAT · 52% GAGAL</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill amber" style="width:52%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;clear:both;position:relative;z-index:1">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+        <h3 style="margin:0">Simulasi Log CSOC (SIEM)</h3>
+        <button class="btn secondary" style="padding:5px 10px;font-size:12px" onclick="replayLogs()">↺ Putar Log</button>
+      </div>
+      <div class="terminal" id="csocTerminal"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: NOTIFIKASI BSSN (TLP:RED) -->
+  <section id="tab-bssn" class="tab-panel">
+    <div class="card" style="margin-top:0">
+      <h3>Diagram Deteksi Anomali Lalu Lintas Data Keluar (04.12 – 05.00 WIB)</h3>
+      <svg viewBox="0 0 760 150" width="100%" aria-label="Diagram Aliran Trafik Anomali BSSN">
+        <rect x="0" y="0" width="760" height="150" rx="12" fill="#f7fafd" stroke="#d9e5f0"/>
+        <!-- Node 1: BNI -->
+        <rect x="28" y="38" width="175" height="74" rx="12" fill="#082747"/>
+        <text x="115" y="68" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Infrastruktur BNI</text>
+        <text x="115" y="88" text-anchor="middle" fill="#9cc6e8" font-size="11">Core / Middleware</text>
+        <!-- Node 2: BSSN -->
+        <rect x="292" y="38" width="175" height="74" rx="12" fill="#124b78"/>
+        <text x="380" y="68" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">Sensor BSSN</text>
+        <text x="380" y="88" text-anchor="middle" fill="#b7dbf7" font-size="11">bantuan70@bssn.go.id</text>
+        <!-- Node 3: C2 -->
+        <rect x="556" y="38" width="175" height="74" rx="12" fill="#c92d3a"/>
+        <text x="643" y="68" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">IP Eksternal (C2)</text>
+        <text x="643" y="88" text-anchor="middle" fill="#ffd6da" font-size="11">185.220.101.xxx:443</text>
+        <!-- Animated Lines -->
+        <line x1="203" y1="75" x2="292" y2="75" stroke="#c92d3a" stroke-width="4" class="dash-flow"/>
+        <line x1="467" y1="75" x2="556" y2="75" stroke="#c92d3a" stroke-width="4" class="dash-flow"/>
+        <circle r="5" fill="#c92d3a"><animateMotion dur="1.4s" repeatCount="indefinite" path="M203,75 L292,75"/></circle><circle r="5" fill="#c92d3a"><animateMotion dur="1.4s" begin=".7s" repeatCount="indefinite" path="M467,75 L556,75"/></circle>
+        <text x="247" y="64" text-anchor="middle" fill="#c92d3a" font-size="10" font-weight="700">Outbound</text>
+        <text x="512" y="64" text-anchor="middle" fill="#c92d3a" font-size="10" font-weight="700">TLP:RED</text>
+      </svg>
+    </div>
+
+    <!-- Zimbra Web Client Inbox Panel (Hanya di Tab 3) -->
+    <div class="zimbra-shell">
+      <div class="zimbra-topbar">
+        <div class="zimbra-brand">
+          <span class="z-logo">zimbra</span>
+          <span>Web Client · Kotak Masuk TTIS</span>
+        </div>
+        <div class="zimbra-account">ttis@bni.co.id</div>
+      </div>
+
+      <div class="zimbra-toolbar no-print">
+        <div class="z-btn-group">
+          <button class="z-btn primary" onclick="showToast('Membalas ke bantuan70@bssn.go.id...')">Balas</button>
+          <button class="z-btn" onclick="showToast('Pesan ditandai penting.')">Tandai</button>
+          <button class="z-btn" onclick="copyEmail()">Salin Isi Email</button>
+        </div>
+        <div class="z-btn-group">
+          <span class="sim-mark">SIMULASI TTX</span>
+          <span class="tlp-badge">TLP:RED</span>
+        </div>
+      </div>
+
+      <div class="zimbra-layout">
+        <!-- Sidebar Folder -->
+        <aside class="zimbra-sidebar">
+          <div class="z-folder active"><span>📥 Inbox</span><span class="z-count">1</span></div>
+          <div class="z-folder"><span>📤 Sent</span></div>
+          <div class="z-folder"><span>📝 Drafts</span></div>
+          <div class="z-folder"><span>🚫 Junk</span></div>
+          <div class="z-folder"><span>🗑 Trash</span></div>
+        </aside>
+
+        <!-- Message List -->
+        <div class="zimbra-list">
+          <div class="z-list-head">Kotak Masuk (3)</div>
+          <div class="z-msg-item active unread">
+            <div class="z-msg-top">
+              <span class="z-msg-sender">bantuan70@bssn.go.id</span>
+              <span class="z-msg-time">05:00</span>
+            </div>
+            <div class="z-msg-subj">[TLP:RED] Notifikasi Anomali Lalu Lintas Data Keluar</div>
+            <div class="z-msg-snip">Yth. TTIS PT Bank Negara Indonesia (Persero) Tbk...</div>
+          </div>
+          <div class="z-msg-item">
+            <div class="z-msg-top">
+              <span class="z-msg-sender">csoc-alert@bni.co.id</span>
+              <span class="z-msg-time">04:12</span>
+            </div>
+            <div class="z-msg-subj">[SIEM] Outbound anomaly detected</div>
+            <div class="z-msg-snip">Alert triggered on core/middleware segment...</div>
+          </div>
+          <div class="z-msg-item">
+            <div class="z-msg-top">
+              <span class="z-msg-sender">ops-network@bni.co.id</span>
+              <span class="z-msg-time">Kemarin</span>
+            </div>
+            <div class="z-msg-subj">Laporan rutin pemeliharaan jaringan</div>
+            <div class="z-msg-snip">Seluruh perangkat inti berjalan normal...</div>
+          </div>
+        </div>
+
+        <!-- Reading Pane -->
+        <div class="zimbra-pane" id="zPane">
+          <div class="email-header">
+            <div class="eh-label">Dari:</div>
+            <div class="eh-val">bantuan70@bssn.go.id</div>
+            <div class="eh-label">Kepada:</div>
+            <div class="eh-val">ttis@bni.co.id</div>
+            <div class="eh-label">Tanggal:</div>
+            <div class="eh-val">Minggu, 20 Desember 2026, 05.00 WIB</div>
+            <div class="eh-label">Subjek:</div>
+            <div class="eh-val"><strong>[TLP:RED] Notifikasi Anomali Lalu Lintas Data Keluar pada Infrastruktur PT Bank Negara Indonesia (Persero) Tbk</strong></div>
+          </div>
+
+          <div class="email-body">
+            <p>Yth. Tim Tanggap Insiden Siber (TTIS)<br>PT Bank Negara Indonesia (Persero) Tbk</p>
+            <p>Berdasarkan hasil pemantauan keamanan siber nasional pada Minggu, 20 Desember 2026 pukul 04.45 WIB, kami mengidentifikasi adanya anomali lalu lintas data keluar (<em>outbound traffic</em>) yang mencurigakan dari rentang alamat IP infrastruktur milik PT Bank Negara Indonesia (Persero) Tbk menuju alamat IP eksternal yang terindikasi berasosiasi dengan aktivitas <em>Command and Control</em> (C2).</p>
+
+            <div class="ioc-box">
+              <strong style="color:#8f1d28;font-size:13px">Ringkasan Temuan Awal (Bahan Verifikasi Internal)</strong>
+              <ul>
+                <li><b>Waktu Deteksi:</b> Minggu, 20 Desember 2026, 04.12 – 04.45 WIB</li>
+                <li><b>Kategori Temuan:</b> Anomali <em>Outbound Traffic</em> / Dugaan Eksfiltrasi Data</li>
+                <li><b>Tingkat Keparahan:</b> Tinggi (High)</li>
+                <li><b>Klasifikasi Informasi:</b> <span style="color:#c92d3a;font-weight:800;">TLP:RED</span> — <small style="color:#7a232b;">Hanya untuk penerima langsung yang disebutkan; dilarang disebarluaskan di luar peserta penanganan insiden.</small></li>
+                <li><b>Indikator Awal (IoC):</b>
+                  <ul>
+                    <li>Alamat IP Tujuan: <code>185.220.101.xxx</code> (port 443 / HTTPS terenkripsi)</li>
+                    <li>Pola Trafik: Koneksi berulang dengan volume pengiriman data keluar tidak wajar (<em>beaconing</em> dan transfer beban besar)</li>
+                    <li>Sistem Sumber Terindikasi: Segmen jaringan internal layanan perbankan (<em>core/middleware</em>)</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+            <p>Sehubungan dengan hal tersebut, kami memohon TTIS PT Bank Negara Indonesia (Persero) Tbk untuk segera melakukan langkah-langkah berikut:</p>
+            <ol>
+              <li>Memvalidasi dan menelusuri log jaringan, <em>firewall</em>, serta perangkat pemantauan keamanan (SIEM) terkait koneksi menuju indikator di atas.</li>
+              <li>Mengisolasi atau membatasi sementara akses keluar dari host yang terindikasi apabila ditemukan aktivitas yang tidak sah.</li>
+              <li>Mengidentifikasi potensi dampak terhadap ketersediaan layanan maupun kerahasiaan data.</li>
+              <li>Menyampaikan laporan perkembangan hasil verifikasi awal kepada kami melalui balasan email ini atau kanal koordinasi resmi paling lambat 2 jam sejak notifikasi ini diterima.</li>
+            </ol>
+
+            <p>Hormat kami,<br><strong>Tim Bantuan Teknis &amp; Pemantauan Keamanan Siber (Bantuan70)</strong><br>Badan Siber dan Sandi Negara (BSSN)<br>Email: bantuan70@bssn.go.id</p>
+
+            <div class="email-note">Catatan: Pesan ini merupakan bagian dari ilustrasi skenario latihan Table Top Exercise (TTX) dan bukan merupakan representasi kondisi operasional aktual.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: MEDSOS & #BNIDOWN -->
+  <section id="tab-medsos" class="tab-panel">
+    <div class="kpi-grid">
+      <div class="kpi-card crit">
+        <div class="kpi-label">Peringkat Trending</div>
+        <div class="kpi-val">#1 IDN</div>
+        <div class="kpi-sub">Tagar #BNIDOWN</div>
+      </div>
+      <div class="kpi-card crit">
+        <div class="kpi-label">Total Sebutan</div>
+        <div class="kpi-val">128,4 rb</div>
+        <div class="kpi-sub">▲ +340% dalam 30 menit</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Estimasi Jangkauan</div>
+        <div class="kpi-val">4,6 Jt</div>
+        <div class="kpi-sub">Impresi lintas platform</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sentimen Negatif</div>
+        <div class="kpi-val" style="color:var(--red)">82%</div>
+        <div class="kpi-sub">Dominan keluhan transaksi</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="trending-card">
+          <div style="font-size:12px;letter-spacing:0.6px;opacity:0.8;font-weight:700">TRENDING INDONESIA · 07.00 WIB</div>
+          <h3 style="margin:6px 0 12px;color:#fff">Pantauan Topik Populer</h3>
+          <div class="trend-item top">
+            <div>
+              <div style="font-size:11px;opacity:0.85">#1 · Tren Nasional · Perbankan</div>
+              <div style="font-size:19px;font-weight:800">#BNIDOWN</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#ffd0d4">128,4 rb postingan</div>
+          </div>
+          <div class="trend-item">
+            <div>
+              <div style="font-size:11px;opacity:0.75">#2 · Layanan Keuangan</div>
+              <div style="font-weight:700">Mobile Banking Error</div>
+            </div>
+            <div style="font-size:12px;opacity:0.8">46,2 rb</div>
+          </div>
+          <div class="trend-item">
+            <div>
+              <div style="font-size:11px;opacity:0.75">#3 · Publik</div>
+              <div style="font-weight:700">Transfer Gagal</div>
+            </div>
+            <div style="font-size:12px;opacity:0.8">29,8 rb</div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.14)">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;opacity:0.85">ANALISIS SENTIMEN PUBLIK</div>
+            <div class="sentiment-bar" aria-label="Bar sentimen publik">
+              <div class="sent-neg"></div>
+              <div class="sent-neu"></div>
+              <div class="sent-pos"></div>
+            </div>
+            <div class="sent-legend">
+              <span><b style="color:#fca5a5">●</b> Negatif 82%</span>
+              <span><b style="color:#fcd34d">●</b> Netral 14%</span>
+              <span><b style="color:#6ee7b7">●</b> Positif 4%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
+          <h3 style="margin:0">Feed Keluhan Nasabah (Simulasi)</h3>
+          <button class="btn secondary" style="padding:6px 12px;font-size:12px" onclick="addSamplePost()">+ Tambah Postingan</button>
+        </div>
+        <div id="feedContainer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: LAPORAN ADUAN DASHBOARD -->
+  <section id="tab-aduan" class="tab-panel">
+    <div class="kpi-grid">
+      <div class="kpi-card crit">
+        <div class="kpi-label">Total Panggilan Masuk</div>
+        <div class="kpi-val">18.500</div>
+        <div class="kpi-sub">Call Center 07.00 WIB</div>
+      </div>
+      <div class="kpi-card crit">
+        <div class="kpi-label">Total Pesan Pengaduan</div>
+        <div class="kpi-val">42.000</div>
+        <div class="kpi-sub">WA, Email &amp; Live Chat</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Rata-rata Waktu Tunggu</div>
+        <div class="kpi-val">24 mnt</div>
+        <div class="kpi-sub">SLA Normal: &lt; 2 mnt</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Tiket Eskalasi</div>
+        <div class="kpi-val">60.500</div>
+        <div class="kpi-sub">Status: Antrean Kritis</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:18px">
+      <div class="card" style="margin-top:0">
+        <h3>Grafik Lonjakan Aduan (06.00 – 07.30 WIB)</h3>
+        <svg viewBox="0 0 420 215" width="100%" aria-label="Grafik Lonjakan Aduan Nasabah">
+          <defs>
+            <linearGradient id="aduanArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#124b78" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#124b78" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="420" height="215" rx="10" fill="#f7fafd" stroke="#d9e5f0"/>
+          <line x1="46" y1="28" x2="46" y2="175" stroke="#9bb3c8" stroke-width="1.5"/>
+          <line x1="46" y1="175" x2="395" y2="175" stroke="#9bb3c8" stroke-width="1.5"/>
+          <line x1="46" y1="125" x2="395" y2="125" stroke="#e2ecf5" stroke-dasharray="4"/>
+          <line x1="46" y1="75" x2="395" y2="75" stroke="#e2ecf5" stroke-dasharray="4"/>
+          <polygon class="chart-area" fill="url(#aduanArea)"
+            points="46,175 46,169 100,164 155,152 210,115 265,62 320,42 385,36 385,175"/>
+          <polyline class="chart-line" fill="none" stroke="#124b78" stroke-width="3"
+            points="46,169 100,164 155,152 210,115 265,62 320,42 385,36"/>
+          <circle cx="265" cy="62" r="9" fill="#c92d3a" opacity="0.25" class="pulse-ring"/>
+          <circle cx="265" cy="62" r="5" fill="#c92d3a"/>
+          <text x="242" y="194" fill="#c92d3a" font-size="10" font-weight="800">07.00 WIB</text>
+          <text x="46" y="194" fill="#5d7185" font-size="10">06.00</text>
+          <text x="360" y="194" fill="#5d7185" font-size="10">07.30</text>
+          <text x="8" y="42" fill="#5d7185" font-size="10">60 rb</text>
+          <text x="8" y="128" fill="#5d7185" font-size="10">20 rb</text>
+          <text x="24" y="176" fill="#5d7185" font-size="10">0</text>
+        </svg>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:0">
+          Lonjakan tajam aduan terjadi bersamaan dengan meningkatnya aktivitas transaksi pagi dan viralnya tagar <strong>#BNIDOWN</strong>.
+        </p>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <h3>Distribusi Aduan Per Kanal</h3>
+        <div class="channel-list">
+          <div class="channel-item">
+            <div class="channel-head"><span>💬 WhatsApp &amp; Live Chat</span><span class="ch-badge down">24.800 · 41%</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill red" style="width:41%"></div></div>
+          </div>
+          <div class="channel-item">
+            <div class="channel-head"><span>📞 Call Center (Suara)</span><span class="ch-badge down">18.500 · 31%</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill red" style="width:31%"></div></div>
+          </div>
+          <div class="channel-item">
+            <div class="channel-head"><span>✉️ Email Pengaduan</span><span class="ch-badge deg">10.400 · 17%</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill amber" style="width:17%"></div></div>
+          </div>
+          <div class="channel-item">
+            <div class="channel-head"><span>📱 DM Media Sosial</span><span class="ch-badge deg">6.800 · 11%</span></div>
+            <div class="ch-bar-bg"><div class="ch-bar-fill amber" style="width:11%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <h3>Kategori Keluhan Teratas Nasabah</h3>
+      <table class="complaint-table">
+        <thead>
+          <tr>
+            <th>Kategori Keluhan</th>
+            <th>Jumlah Tiket</th>
+            <th>Porsi</th>
+            <th>Prioritas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Gagal Login / Error Mobile Banking</strong></td>
+            <td>22.990</td>
+            <td><span class="pct-pill">38%</span></td>
+            <td>Tinggi</td>
+          </tr>
+          <tr>
+            <td><strong>Transfer Gagal namun Saldo Terdebit</strong></td>
+            <td>16.940</td>
+            <td><span class="pct-pill">28%</span></td>
+            <td>Kritis</td>
+          </tr>
+          <tr>
+            <td><strong>ATM Tidak Bisa Tarik Tunai / Timeout</strong></td>
+            <td>11.495</td>
+            <td><span class="pct-pill">19%</span></td>
+            <td>Tinggi</td>
+          </tr>
+          <tr>
+            <td><strong>Internet Banking &amp; QRIS Tidak Merespons</strong></td>
+            <td>9.075</td>
+            <td><span class="pct-pill">15%</span></td>
+            <td>Sedang</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-awam" class="tab-panel awam">
+    <div class="awam-wrap">
+      <div class="awam-intro">📘 <b>Penjelasan untuk orang awam.</b> Pilih topik di bawah. Setiap topik berisi pengertian singkat, ilustrasi animasi 5 langkah, kaitannya dengan skenario, analogi sehari-hari, dan pelajarannya. Animasi berjalan otomatis saat topik dibuka. <i>Bagian ini materi pembelajaran, bukan bagian dari fakta naskah inject.</i></div>
+      <div class="awam-nav"><button type="button" class="anav" id="anav-csoc" onclick="openTopic('csoc')"><span class="n">1</span>🚨 CSOC &amp; Alarm</button><button type="button" class="anav" id="anav-tlp" onclick="openTopic('tlp')"><span class="n">2</span>🔴 TLP:RED</button><button type="button" class="anav" id="anav-c2" onclick="openTopic('c2')"><span class="n">3</span>🕹️ C2 &amp; Beaconing</button><button type="button" class="anav" id="anav-pub" onclick="openTopic('pub')"><span class="n">4</span>📣 Tekanan Publik</button></div>
+      <div id="tp-csoc" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>🚨</span></div><div><h2>1 · CSOC &amp; Alarm Transaksi Gagal</h2><p><b>CSOC</b> (Cyber Security Operation Center) adalah tim yang memantau keamanan sistem bank sepanjang waktu. Saat banyak transaksi tiba-tiba gagal, sistem pemantauan membunyikan <b>alarm</b>.</p></div><span class="th-date">04.10 WIB</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('csoc')">↻ Ulangi animasi</button></div><div class="panel-body" id="t-csoc" data-max="5"><div class="scene"><div class="row3">
+ <div class="box"><span class="e">💳</span>Transaksi nasabah</div>
+ <div class="wire on" id="aw1"><i></i></div>
+ <div class="box" id="aGw"><span class="e">⚙️</span>Gateway transaksi<small id="aGwTxt">berjalan normal</small></div>
+ <div class="wire" id="aw2" data-at="3"><i></i></div>
+ <div class="box dimmer" data-at="3" id="aCsoc"><span class="e">🧑‍💻</span>Analis CSOC<small>menerima alarm</small></div>
+</div>
+<div class="gauge"><small style="font-weight:800;color:var(--muted);white-space:nowrap">Tingkat kegagalan</small><div class="gauge-bar"><i id="aGauge"></i></div><b id="aPct">0%</b></div>
+<div style="text-align:center;margin-top:12px"><span class="bubble rv" data-at="4">💭 "Mungkin gangguan jaringan biasa…"</span></div>
+<div class="chips rv" data-at="5" style="margin-top:10px"><span class="chip">✉️ 05.00 WIB · BSSN melaporkan anomali data keluar</span><span class="chip amber">🔗 Alarm perlu dikaitkan dengan temuan lain</span></div></div><ol class="caps"><li data-at="1">Dalam kondisi normal, transaksi nasabah diproses gateway dengan lancar.</li><li data-at="2">Pukul 04.10 WIB, jumlah transaksi gagal melonjak tajam.</li><li data-at="3">Lonjakan itu memicu alarm yang diterima CSOC.</li><li data-at="4">Awalnya lonjakan diasumsikan sebagai gangguan jaringan operasional biasa.</li><li data-at="5">Pukul 05.00 WIB, BSSN melaporkan anomali data keluar — alarm ini ternyata perlu dilihat bersama temuan lain.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Angka tingkat kegagalan mengikuti tab "Transaksi Gagal 04.10".</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Pukul <b>04.10 WIB</b>, CSOC menerima lonjakan alarm transaksi gagal, namun awalnya <b>diasumsikan sebagai gangguan jaringan operasional biasa</b>.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti lampu indikator mobil yang menyala, lalu dianggap sensor rusak — padahal mesinnya yang bermasalah.</p></div><div class="ibox why"><h4>⚠️ Kenapa Penting</h4><p>Salah membaca alarm di awal membuat waktu berharga untuk menyelidiki kemungkinan serangan siber terlewat.</p></div><div class="ibox good"><h4>🛡️ Pelajaran / Cara Menghadapi</h4><ul><li>Perlakukan lonjakan kegagalan yang tidak biasa sebagai calon insiden keamanan sampai terbukti bukan.</li><li>Hubungkan alarm operasional dengan data keamanan (SIEM, trafik jaringan).</li><li>Tetapkan ambang eskalasi yang jelas dari CSOC ke TTIS.</li></ul></div></div></div></div><div id="tp-tlp" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>🔴</span></div><div><h2>2 · Label TLP:RED pada Email BSSN</h2><p><b>TLP (Traffic Light Protocol)</b> adalah label warna untuk menandai <b>siapa saja yang boleh menerima</b> sebuah informasi. Warna merah (<b>TLP:RED</b>) adalah yang paling ketat.</p></div><span class="th-date">05.00 WIB</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('tlp')">↻ Ulangi animasi</button></div><div class="panel-body" id="t-tlp" data-max="5"><div class="scene"><div class="tlpgrid">
+ <div class="tlp red" id="tlpR"><b>TLP:RED</b>Hanya untuk penerima yang disebut langsung</div>
+ <div class="tlp amb" id="tlpA"><b>TLP:AMBER</b>Terbatas di organisasi penerima, perlu-tahu</div>
+ <div class="tlp grn" id="tlpG"><b>TLP:GREEN</b>Boleh dibagikan ke komunitas terkait</div>
+ <div class="tlp clr" id="tlpC"><b>TLP:CLEAR</b>Boleh dipublikasikan</div>
+</div>
+<div class="who">
+ <div class="box dimmer" data-at="3"><span class="e">🏛️</span>BSSN<small>pengirim</small></div>
+ <div class="wire" data-at="3" style="width:70px"><i></i></div>
+ <div class="box dimmer green" data-at="3"><span class="e">🔐</span>TTIS BNI<small>ttis@bni.co.id</small></div>
+ <div class="wire" data-at="4" style="width:70px;opacity:.6"><i></i></div>
+ <div class="box rv" data-at="4"><span class="e">👥</span>Grup chat / pihak lain<small>di luar penanganan</small></div>
+ <span class="blocked rv" data-at="4">✕</span>
+</div>
+<div class="chips rv" data-at="5" style="margin-top:12px"><span class="chip">🤫 Tidak diteruskan, tidak diunggah, tidak dibicarakan di luar tim</span></div></div><ol class="caps"><li data-at="1">TLP memakai empat warna yang menunjukkan seberapa luas informasi boleh dibagikan.</li><li data-at="2">TLP:RED adalah tingkat paling ketat: hanya untuk penerima yang disebut langsung.</li><li data-at="3">Pukul 05.00 WIB, BSSN mengirim email berlabel TLP:RED ke TTIS BNI.</li><li data-at="4">Isi email tidak boleh diteruskan ke pihak di luar peserta penanganan insiden.</li><li data-at="5">Artinya: informasi dijaga rapat di dalam tim yang menangani insiden.</li></ol></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Pukul <b>05.00 WIB</b>, BSSN mengirim email resmi ke <code>ttis@bni.co.id</code> dengan klasifikasi <b>TLP:RED</b> terkait lalu lintas data keluar yang mencurigakan.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti surat bertanda "RAHASIA — hanya untuk dibaca penerima", yang tidak boleh difotokopi atau diteruskan ke orang lain.</p></div><div class="ibox why"><h4>⚠️ Kenapa Penting</h4><p>Informasi insiden yang bocor ke publik terlalu dini bisa memicu kepanikan, mengganggu penyelidikan, atau memberi petunjuk ke penyerang.</p></div><div class="ibox good"><h4>🛡️ Pelajaran / Cara Menghadapi</h4><ul><li>Batasi penerima hanya pada tim penanganan insiden yang disebut.</li><li>Jangan meneruskan, mengunggah, atau membahas isinya di grup chat umum.</li><li>Tanyakan ke pengirim (BSSN) bila informasi perlu dibagikan lebih luas.</li></ul></div></div></div></div><div id="tp-c2" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>🕹️</span></div><div><h2>3 · Trafik Keluar Mencurigakan, C2 &amp; Beaconing</h2><p><b>C2 (Command and Control)</b> adalah server milik penyerang untuk memberi perintah ke sistem yang sudah disusupi. Sistem yang disusupi biasanya <b>"melapor" secara berkala</b> ke server C2 — pola ini disebut <b>beaconing</b>.</p></div><span class="th-date">04.12 – 04.45 WIB</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('c2')">↻ Ulangi animasi</button></div><div class="panel-body" id="t-c2" data-max="5"><div class="scene"><div class="beacon-row">
+ <div class="box" id="bSrv"><span class="e">🖥️</span>Server internal BNI<small>core / middleware</small></div>
+ <div class="lane" id="lane1"><span class="pulse"></span></div>
+ <div class="box sensor" id="bSensor"><span class="e">🛰️</span>Sensor BSSN<small>memantau trafik</small></div>
+ <div class="lane" id="lane2"><span class="pulse"></span></div>
+ <div class="box red" id="bC2"><span class="e">🕹️</span>Server C2<small>185.220.101.xxx:443</small></div>
+</div>
+<div class="hb" id="hb"></div>
+<div style="text-align:center;font-size:11px;color:var(--muted);font-weight:700" id="hbTxt">pola trafik keluar</div>
+<div class="chips rv" data-at="5" style="margin-top:10px"><span class="chip">🚩 Anomali outbound · dugaan eksfiltrasi</span><span class="chip blue">✉️ Dilaporkan ke TTIS (TLP:RED)</span></div></div><ol class="caps"><li data-at="1">Server internal bank (segmen core/middleware) terhubung ke internet.</li><li data-at="2">Server mulai mengirim sinyal kecil secara berulang dan teratur ke alamat IP eksternal — pola <i>beaconing</i>.</li><li data-at="3">Kemudian muncul pengiriman data keluar dalam volume besar yang tidak wajar.</li><li data-at="4">Sensor BSSN mendeteksi pola ini dan mengaitkan tujuannya dengan aktivitas C2.</li><li data-at="5">Temuan dikategorikan anomali trafik keluar / dugaan eksfiltrasi dan dilaporkan ke TTIS.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Pola grafik hanya gambaran bentuk beaconing dan transfer besar.</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Menurut email BSSN, terdeteksi anomali lalu lintas data keluar pada <b>04.12 – 04.45 WIB</b> dari segmen <b>core/middleware</b> menuju <code>185.220.101.xxx</code> port 443, dengan pola <b>beaconing</b> dan transfer beban besar. Kategori: dugaan eksfiltrasi data, tingkat keparahan tinggi.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti seseorang di dalam gedung yang rutin memberi kode lampu ke luar jendela, lalu suatu malam mengangkut kardus besar keluar lewat pintu belakang.</p></div><div class="ibox why"><h4>⚠️ Kenapa Penting</h4><p>Beaconing menandakan sistem mungkin sudah dikendalikan pihak luar, dan transfer besar bisa berarti data sedang dicuri.</p></div><div class="ibox good"><h4>🛡️ Pelajaran / Cara Menghadapi</h4><ul><li>Validasi log jaringan, firewall, dan SIEM terhadap indikator yang diberikan.</li><li>Batasi sementara akses keluar dari host yang terindikasi bila ditemukan aktivitas tidak sah.</li><li>Laporkan perkembangan verifikasi ke BSSN sesuai tenggat yang diminta (2 jam).</li></ul></div></div></div></div><div id="tp-pub" class="awam-topic"><section class="topic-hero"><div class="th-ico"><span>📣</span></div><div><h2>4 · Tekanan Publik: Call Center &amp; #BNIDOWN</h2><p>Saat layanan bank terganggu, nasabah <b>menghubungi Call Center</b> dan <b>bersuara di media sosial</b>. Keluhan yang menyebar cepat bisa menjadi <b>trending</b> dan menekan bank untuk segera memberi penjelasan.</p></div><span class="th-date">07.00 WIB</span></section><div class="topic-body"><div class="panel stage-panel"><div class="panel-head">🎬 Bagaimana terjadinya <button type="button" class="replay" onclick="playTopic('pub')">↻ Ulangi animasi</button></div><div class="panel-body" id="t-pub" data-max="5"><div class="scene"><div class="pub">
+ <div class="pubc" id="pCall"><span class="e">📞</span><b id="pCallN">0</b><small>panggilan Call Center</small></div>
+ <div class="pubc" id="pMsg"><span class="e">💬</span><b id="pMsgN">0</b><small>pesan pengaduan</small></div>
+ <div class="pubc" id="pTrend"><span class="e">📱</span><b id="pTrendN">—</b><small>#BNIDOWN</small></div>
+</div>
+<div style="margin-top:12px;font-size:11px;font-weight:800;color:var(--muted)">SENTIMEN PUBLIK <span class="illu">dari tab Medsos</span></div>
+<div class="sent"><i id="sNeg" style="background:#ef4444"></i><i id="sNeu" style="background:#f59e0b"></i><i id="sPos" style="background:#10b981"></i></div>
+<div class="chips rv" data-at="5" style="margin-top:12px"><span class="chip">📣 Publik menunggu penjelasan resmi</span><span class="chip amber">🗣️ Komunikasi harus cepat, akurat, satu pintu</span></div></div><ol class="caps"><li data-at="1">Mobile Banking, ATM, dan Internet Banking mengalami kendala.</li><li data-at="2">Nasabah ramai menelepon Call Center: 18.500 panggilan masuk.</li><li data-at="3">Pengaduan lewat pesan juga melonjak: 42.000 pesan.</li><li data-at="4">Keluhan meluas ke media sosial; <b>#BNIDOWN</b> menjadi trending nomor satu nasional.</li><li data-at="5">Sorotan publik meluas cepat dan bank perlu menyampaikan informasi resmi.</li></ol><div style="font-size:11px;color:var(--muted)"><span class="illu">ilustrasi</span> Persentase sentimen diambil dari tab "Medsos & #BNIDOWN".</div></div></div><div class="info-col"><div class="ibox scen"><h4>🎯 Di Skenario Ini</h4><p>Pukul <b>07.00 WIB</b>, pengaduan Call Center meningkat tajam (<b>18.500</b> panggilan, <b>42.000</b> pesan) dan <b>#BNIDOWN</b> menjadi trending nomor satu nasional.</p></div><div class="ibox ana"><h4>💡 Analogi</h4><p>Seperti antrean panjang di depan kantor cabang yang difoto lalu disebarkan ribuan orang dalam hitungan menit.</p></div><div class="ibox why"><h4>⚠️ Kenapa Penting</h4><p>Tanpa penjelasan resmi, rumor bisa berkembang lebih cepat daripada fakta dan merusak kepercayaan nasabah.</p></div><div class="ibox good"><h4>🛡️ Pelajaran / Cara Menghadapi</h4><ul><li>Siapkan pernyataan awal (holding statement) yang akurat dan tidak berspekulasi.</li><li>Gunakan juru bicara dan kanal komunikasi satu pintu.</li><li>Perkuat kapasitas Call Center dan pantau media sosial secara aktif.</li></ul></div></div></div></div>
+    </div>
+  </section>
+
+  <footer>Ilustrasi skenario latihan Table Top Exercise (TTX) · Bukan representasi kondisi operasional aktual Bank BNI.</footer>
+</main>
+
+<div class="toast" id="toast">Teks berhasil disalin.</div>
+
+<script>
+  // Theme Toggle (Light / Dark Mode)
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark');
+    const btn = document.getElementById('themeToggle');
+    if (btn) btn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    showToast(isDark ? 'Mode Gelap diaktifkan.' : 'Mode Terang diaktifkan.');
+  }
+
+  const $ = id => document.getElementById(id);
+  function showToast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2600); }
+
+  /* ---------- Suara ---------- */
+  let AC=null, MASTER=null, soundOn=true, userActed=false;
+  ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{userActed=true;},{capture:true}));
+  function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain(); MASTER.gain.value=.55; MASTER.connect(AC.createDynamicsCompressor()).connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
+  function tone(f,dur,type='sine',vol=.2,when=0,slide=null){ if(!(soundOn&&userActed)) return; const c=ac(),t=c.currentTime+when,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g).connect(MASTER); o.start(t); o.stop(t+dur+.05); }
+  function noise(dur,vol=.2,when=0,freq=1200,type='lowpass'){ if(!(soundOn&&userActed)) return; const c=ac(),t=c.currentTime+when,buf=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain(); s.buffer=buf; fl.type=type; fl.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(fl).connect(g).connect(MASTER); s.start(t); }
+  const SFX={
+    blip(){ tone(880,.08,'sine',.12); tone(1320,.08,'sine',.08,.06); },
+    step(){ tone(520,.1,'triangle',.13); tone(780,.14,'triangle',.11,.08); },
+    down(){ tone(150,.26,'square',.12); tone(110,.3,'square',.1,.12); },
+    alarm(){ for(let i=0;i<6;i++) tone(i%2?620:930,.22,'square',.1,i*.23); },
+    mail(){ tone(988,.12,'sine',.14); tone(1319,.25,'sine',.14,.12); noise(.3,.08,0,2500,'bandpass'); },
+    ring(){ for(let i=0;i<4;i++){ tone(1300,.06,'sine',.12,i*.09); tone(1600,.06,'sine',.1,i*.09+.045); } },
+    ping(){ tone(1046,.12,'sine',.12); tone(1568,.18,'sine',.1,.08); },
+    type(){ noise(.025,.06,0,3500,'bandpass'); },
+    bad(){ tone(160,.28,'square',.12); tone(120,.32,'square',.1,.14); },
+    whoosh(){ noise(.35,.14,0,1800,'bandpass'); },
+    lock(){ noise(.06,.3,0,2500,'highpass'); tone(160,.2,'sine',.3,.02,45); }
+  };
+  function toggleSound(){ soundOn=!soundOn; $('soundBtn').textContent=soundOn?'🔊 Suara: Nyala':'🔇 Suara: Mati'; if(soundOn){ userActed=true; SFX.blip(); } }
+
+  /* ---------- Data langkah (fakta naskah) ---------- */
+  const STEPS=[
+    {icon:'📉',top:'Awal',time:'—',unit:'pagi hari',title:'Gangguan layanan perbankan terindikasi',fact:'Nasabah mengalami kendala pada Mobile Banking, ATM, dan Internet Banking.',gloss:[]},
+    {icon:'🚨',top:'Pukul',time:'04.10',unit:'WIB',title:'Alarm transaksi gagal di CSOC',fact:'Pukul 04.10 WIB, CSOC menerima lonjakan alarm transaksi gagal, namun awalnya diasumsikan sebagai gangguan jaringan operasional biasa.',gloss:['gl-csoc']},
+    {icon:'✉️',top:'Pukul',time:'05.00',unit:'WIB',title:'Notifikasi anomali traffic dari BSSN (TLP:RED)',fact:'Pukul 05.00 WIB, BSSN mengirim email resmi ke ttis@bni.co.id terkait lalu lintas data keluar mencurigakan dari infrastruktur BNI.',gloss:['gl-tlp','gl-out','gl-c2','gl-ttis']},
+    {icon:'📞',top:'Pukul',time:'07.00',unit:'WIB',title:'Lonjakan pengaduan Call Center',fact:'Pukul 07.00 WIB, pengaduan meningkat tajam terkait kegagalan transaksi dan akses layanan: 18.500 panggilan masuk dan 42.000 pesan pengaduan.',gloss:[]},
+    {icon:'📱',top:'Pukul',time:'07.00',unit:'WIB',title:'#BNIDOWN trending nomor satu nasional',fact:'#BNIDOWN menjadi trending nomor satu nasional. Keluhan nasabah dan sorotan publik meluas cepat di berbagai platform media sosial.',gloss:['gl-trend']}
+  ];
+  const TOPIC_OF=['pub','csoc','tlp','pub','pub'];
+  const TOTAL=STEPS.length;
+  let cur=1, playTimer=null, speed=1, anims=[];
+  function later(fn,ms){ anims.push(setTimeout(fn,ms)); }
+  function clearAnims(){ anims.forEach(clearTimeout); anims=[]; }
+  function restart(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function countTo(el,target,ms,fmt){ fmt=fmt||(n=>n.toLocaleString('id-ID')); const st=performance.now(); (function tk(now){ const p=Math.min(1,(now-st)/ms); el.textContent=fmt(Math.round(target*(1-Math.pow(1-p,3)))); if(p<1) requestAnimationFrame(tk); })(st); }
+
+  function render(s,animate){
+    clearAnims();
+    const prev=cur; cur=Math.max(1,Math.min(TOTAL,s));
+    const fwd=!!animate && cur===prev+1, d=STEPS[cur-1];
+    $('stepStatus').textContent=`Langkah ${cur} / ${TOTAL}`;
+    $('progFill').style.width=(cur/TOTAL*100)+'%';
+    $('clockTop').textContent=d.top; $('clock').textContent=d.time; $('clockUnit').textContent=d.unit; $('storyIcon').textContent=d.icon;
+    $('storyTitle').innerHTML=`<small>Langkah ${cur}</small>${d.title}`;
+    $('sFact').textContent=d.fact; restart($('storyBody'),'fade-in');
+    for(let i=1;i<=TOTAL;i++){ $('fc-'+i).classList.toggle('done',i<cur); $('fc-'+i).classList.toggle('active',i===cur); }
+    $('tlFill').style.height=(cur<=1?0:cur===2?18:cur===3?50:cur===4?78:100)+'%';
+    [2,3,4,5].forEach(i=>$('tl-'+i).className='tl-card'+(i===cur?' active':i<cur?' done':''));
+
+    // Kanal layanan
+    for(let i=0;i<3;i++){ const c=$('ch-'+i); const f=()=>{ c.classList.add('down'); c.querySelector('.st').textContent='GANGGUAN'; };
+      c.classList.remove('down'); c.querySelector('.st').textContent='NORMAL';
+      if(cur===1 && animate) later(()=>{ f(); SFX.down(); },400+i*500); else f(); }
+
+    // Sumber tekanan
+    const srcs=['csoc','bssn','call','med'], lns=['ln-csoc','ln-bssn','ln-call','ln-med'];
+    let n=0;
+    srcs.forEach((k,i)=>{ const on=cur>=i+2; $('src-'+k).classList.toggle('on',on); $(lns[i]).classList.toggle('on',on); if(on) n++; });
+    $('thought').classList.toggle('on',cur===2);
+    $('pressBar').style.width=(n/4*100)+'%'; $('pressTxt').textContent=`${n} / 4 sumber`;
+    $('hub').classList.toggle('hot',n>=3);
+    $('hubTxt').textContent = n===0 ? 'layanan terganggu' : n===1 ? 'alarm internal' : n===2 ? 'notifikasi BSSN masuk' : n===3 ? 'nasabah mengeluh' : 'sorotan publik nasional';
+    if(fwd){
+      if(cur===2){ SFX.alarm(); restart(document.body,'alarm'); }
+      if(cur===3){ restart($('env'),'fly'); SFX.mail(); }
+      if(cur===4){ SFX.ring(); $('callBadge').textContent='0 · 0'; let a=0,b=0; const iv=setInterval(()=>{ a=Math.min(18500,a+925); b=Math.min(42000,b+2100); $('callBadge').textContent=`${a.toLocaleString('id-ID')} · ${b.toLocaleString('id-ID')}`; if(a>=18500) clearInterval(iv); },60); anims.push(setTimeout(()=>clearInterval(iv),3000)); }
+      if(cur===5){ SFX.ping(); later(()=>SFX.ping(),400); restart(document.body,'alarm'); }
+    } else $('callBadge').textContent='18.500 · 42.000';
+
+    document.querySelectorAll('.gloss-item').forEach(el=>el.classList.remove('hl'));
+    d.gloss.forEach(g=>$(g).classList.add('hl'));
+    if(animate && !fwd && cur!==1) SFX.blip();
+  }
+  function jumpTo(s){ stopPlay(); render(s,true); }
+  function stepNext(){ stopPlay(); if(cur<TOTAL) render(cur+1,true); }
+  function stepPrev(){ stopPlay(); if(cur>1) render(cur-1,true); }
+  function resetFlow(){ stopPlay(); cur=0; render(1,true); }
+  function setSpeed(s){ speed=s; $('spd1').classList.toggle('active-speed',s===1); $('spd2').classList.toggle('active-speed',s===2); if(playTimer){ stopPlay(); togglePlay(); } }
+  function togglePlay(){
+    if(playTimer){ stopPlay(); return; }
+    if(cur>=TOTAL){ cur=0; render(1,true); }
+    $('btnPlay').textContent='⏸ Jeda';
+    playTimer=setInterval(()=>{ if(cur>=TOTAL){ stopPlay(); showToast('Simulasi selesai.'); return; } render(cur+1,true); }, speed===2?4500:8000);
+  }
+  function stopPlay(){ if(playTimer){ clearInterval(playTimer); playTimer=null; } $('btnPlay').textContent='▶ Putar Simulasi'; }
+
+  /* ---------- Animasi tab detail ---------- */
+  function parseNum(txt){ const m=txt.match(/(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/); if(!m) return null; return {raw:m[0],val:parseFloat(m[1].replace(/\./g,'')+(m[2]?'.'+m[2]:'')),dec:m[2]?m[2].length:0,idx:m.index}; }
+  function animateKpis(panel){
+    panel.querySelectorAll('.kpi-val').forEach(el=>{
+      if(!el.dataset.orig) el.dataset.orig=el.textContent;
+      const o=el.dataset.orig, p=parseNum(o); if(!p) return;
+      const pre=o.slice(0,p.idx), post=o.slice(p.idx+p.raw.length), st=performance.now();
+      (function tk(now){ const q=Math.min(1,(now-st)/1400), v=p.val*(1-Math.pow(1-q,3));
+        el.textContent=pre+v.toLocaleString('id-ID',{minimumFractionDigits:p.dec,maximumFractionDigits:p.dec})+post; if(q<1) requestAnimationFrame(tk); else el.textContent=o; })(st);
+    });
+    panel.querySelectorAll('.ch-bar-fill').forEach(b=>{ if(!b.dataset.w) b.dataset.w=b.style.width; b.style.transition='none'; b.style.width='0'; void b.offsetWidth; b.style.transition=''; setTimeout(()=>b.style.width=b.dataset.w,120); });
+    panel.querySelectorAll('.chart-line,.chart-area').forEach(l=>restart(l,'draw'));
+  }
+  let feedTimers=[];
+  function autoFeed(){
+    feedTimers.forEach(clearTimeout); feedTimers=[];
+    const c=$('feedContainer'); c.innerHTML='';
+    samplePosts.concat(extraPosts).forEach((p,i)=>feedTimers.push(setTimeout(()=>{ c.insertAdjacentHTML('afterbegin',renderPost(p)); SFX.ping(); },300+i*900)));
+  }
+
+  /* ---------- Penjelasan awam ---------- */
+  const TOPICS=['csoc','tlp','c2','pub'];
+  const topicTimers={}; TOPICS.forEach(t=>topicTimers[t]=[]);
+  function openTopic(t){
+    if(!$('tab-awam').classList.contains('active')) switchTab('tab-awam',true);
+    TOPICS.forEach(id=>{ stopTopic(id); $('tp-'+id).classList.toggle('on',id===t); $('anav-'+id).classList.toggle('on',id===t); });
+    window.scrollTo({top:0,behavior:'smooth'});
+    setTimeout(()=>playTopic(t),300);
+  }
+  function setStage(id,s){
+    $('t-'+id).dataset.stage=s;
+    $('tp-'+id).querySelectorAll('[data-at]').forEach(el=>{ const a=+el.dataset.at; el.classList.toggle('on',a<=s); el.classList.toggle('cur',a===s); });
+    if(HOOKS[id]) HOOKS[id](s);
+  }
+  function stopTopic(id){ (topicTimers[id]||[]).forEach(t=>{clearTimeout(t);clearInterval(t);}); topicTimers[id]=[]; }
+  function tLater(id,fn,ms){ topicTimers[id].push(setTimeout(fn,ms)); }
+  function tEvery(id,fn,ms){ const t=setInterval(fn,ms); topicTimers[id].push(t); return t; }
+  function playTopic(id){ stopTopic(id); setStage(id,0); const max=+$('t-'+id).dataset.max; for(let s=1;s<=max;s++) tLater(id,()=>{ setStage(id,s); s===max?SFX.bad():SFX.step(); },400+(s-1)*2300); }
+  const HOOKS={
+    csoc(s){
+      const pct = s<2?0.6:78.4;
+      $('aGauge').style.width=(s<2?1:78.4)+'%';
+      if(s===2){ countTo($('aPct'),784,1500,n=>(n/10).toLocaleString('id-ID',{minimumFractionDigits:1})+'%'); SFX.down(); } else $('aPct').textContent = s<2 ? '0,6%' : '78,4%';
+      $('aGw').classList.toggle('red',s>=2); $('aGwTxt').textContent = s>=2 ? 'banyak transaksi gagal' : 'berjalan normal';
+      $('aCsoc').classList.toggle('red',s>=3);
+      if(s===3) SFX.alarm();
+    },
+    tlp(s){
+      const m={tlpR:'red',tlpA:'amb',tlpG:'grn',tlpC:'clr'};
+      Object.keys(m).forEach(k=>{ $(k).classList.toggle('dim', s>=2 && k!=='tlpR'); $(k).classList.toggle('focus', s>=2 && k==='tlpR'); });
+      if(s===3) SFX.mail(); if(s===4) SFX.lock();
+    },
+    c2(s){
+      const l1=$('lane1'), l2=$('lane2');
+      [l1,l2].forEach(l=>l.classList.remove('beat','big','on'));
+      if(s>=2){ l1.classList.add('on','beat'); l2.classList.add('on','beat'); }
+      if(s>=3){ l1.classList.replace('beat','big'); l2.classList.replace('beat','big'); }
+      $('bSensor').classList.toggle('sensor',true); $('bSensor').classList.toggle('on',s>=4);
+      $('bSrv').classList.toggle('red',s>=2);
+      const hb=$('hb'); if(s<2) hb.innerHTML='';
+      if(s===2||s===3){ hb.innerHTML=''; let k=0; tEvery('c2',()=>{ const i=document.createElement('i'); hb.appendChild(i); const big = s===3 && k%3===2; requestAnimationFrame(()=>i.style.height=(big?44:12)+'px'); if(hb.children.length>26) hb.removeChild(hb.firstChild); k++; SFX.type(); }, 260); }
+      $('hbTxt').textContent = s===2 ? 'sinyal kecil berulang & teratur (beaconing)' : s===3 ? 'disertai transfer data besar' : s>=4 ? '🚩 pola terdeteksi sensor BSSN' : 'pola trafik keluar';
+      if(s===4) SFX.alarm();
+    },
+    pub(s){
+      ['pCall','pMsg','pTrend'].forEach(x=>$(x).classList.remove('on'));
+      if(s<2){ $('pCallN').textContent='0'; $('pMsgN').textContent='0'; $('pTrendN').textContent='—'; ['sNeg','sNeu','sPos'].forEach(x=>$(x).style.width='0'); }
+      if(s>=2){ $('pCall').classList.add('on'); if(s===2){ countTo($('pCallN'),18500,1600); SFX.ring(); } else $('pCallN').textContent='18.500'; }
+      if(s>=3){ $('pMsg').classList.add('on'); if(s===3){ countTo($('pMsgN'),42000,1600); SFX.ping(); } else $('pMsgN').textContent='42.000'; }
+      if(s>=4){ $('pTrend').classList.add('on'); $('pTrendN').textContent='#1'; $('sNeg').style.width='82%'; $('sNeu').style.width='14%'; $('sPos').style.width='4%'; if(s===4) SFX.ping(); }
+    }
+  };
+  TOPICS.forEach(id=>setStage(id,0));
+
+  document.addEventListener('keydown',e=>{
+    if(!$('tab-flow').classList.contains('active')) return;
+    if(e.target.tagName==='BUTTON' && e.key===' ') return;
+    if(e.key==='ArrowRight'){ e.preventDefault(); stepNext(); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); stepPrev(); }
+    else if(e.key===' '){ e.preventDefault(); togglePlay(); }
+    else if(e.key==='m'||e.key==='M'){ toggleSound(); }
+  });
+
+  function switchTab(tabId, fromTopic) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === tabId));
+    if (tabId !== 'tab-flow') stopPlay();
+    if (tabId !== 'tab-awam') TOPICS.forEach(stopTopic);
+    const panel = document.getElementById(tabId);
+    if (tabId === 'tab-csoc') { replayLogs(); animateKpis(panel); }
+    if (tabId === 'tab-bssn') { restart(document.getElementById('zPane'),'arrive'); SFX.mail(); }
+    if (tabId === 'tab-medsos') { animateKpis(panel); autoFeed(); }
+    if (tabId === 'tab-aduan') { animateKpis(panel); SFX.ring(); }
+    if (tabId === 'tab-awam' && !fromTopic) { const on=document.querySelector('.awam-topic.on'); openTopic(on ? on.id.slice(3) : 'csoc'); }
+    SFX.blip();
+  }
+
+  // Log CSOC simulation
+  const csocLogs = [
+    '<span class="log-time">[04:08:11]</span> <span class="log-ok">INFO</span> Gateway transaksi berjalan normal (success rate 99.4%).',
+    '<span class="log-time">[04:10:02]</span> <span class="log-warn">WARN</span> Lonjakan timeout pada modul Mobile Banking API (latency > 4200ms).',
+    '<span class="log-time">[04:10:19]</span> <span class="log-err">ALERT</span> Alarm transaksi gagal dipicu: error rate mencapai 28%.',
+    '<span class="log-time">[04:12:44]</span> <span class="log-warn">WARN</span> Koneksi outbound terenkripsi (443) terdeteksi menuju 185.220.101.xxx.',
+    '<span class="log-time">[04:18:05]</span> <span class="log-err">ALERT</span> Kegagalan autentikasi &amp; ATM switching meningkat di atas 65%.',
+    '<span class="log-time">[04:22:30]</span> <span class="log-err">CRIT</span> Gangguan meluas ke Internet Banking &amp; kanal transfer antarbank.'
+  ];
+
+  function replayLogs() {
+    const term = document.getElementById('csocTerminal');
+    term.innerHTML = '';
+    csocLogs.forEach((line, idx) => {
+      setTimeout(() => {
+        const div = document.createElement('div');
+        div.innerHTML = line;
+        term.appendChild(div); SFX.type();
+        term.scrollTop = term.scrollHeight;
+      }, idx * 450);
+    });
+  }
+
+  // Feed Medsos simulation
+  const samplePosts = [
+    { user: '@rizky_pras', init: 'RP', time: '06.54 WIB', likes: 312, replies: 48, text: 'Ada yang bisa transfer lewat m-banking? Dari subuh muter terus nih. <span class="hashtag">#BNIDOWN</span>' },
+    { user: '@nadia_putri', init: 'NP', time: '06.57 WIB', likes: 540, replies: 92, text: 'Mau bayar belanjaan di kasir malah gagal transaksi, saldo kepotong nggak ya? <span class="hashtag">#BNIDOWN</span>' },
+    { user: '@fajar_nugroho', init: 'FN', time: '07.00 WIB', likes: 891, replies: 134, text: 'Call center sibuk banget, di ATM juga sama error. Semoga cepat pulih. <span class="hashtag">#BNIDOWN</span>' }
+  ];
+  const extraPosts = [
+    { user: '@dewi_astuti', init: 'DA', time: '07.02 WIB', likes: 215, replies: 31, text: 'Internet banking juga nggak bisa dibuka dari tadi pagi. Mohon info resminya min. <span class="hashtag">#BNIDOWN</span>' },
+    { user: '@budi_santoso', init: 'BS', time: '07.04 WIB', likes: 468, replies: 67, text: 'Udah masuk trending #1 Indonesia nih <span class="hashtag">#BNIDOWN</span>' }
+  ];
+  let extraIdx = 0;
+
+  function renderPost(p) {
+    return `<div class="social-post">
+      <div class="social-avatar">${p.init}</div>
+      <div class="social-body">
+        <div class="social-meta"><b>${p.user}</b><span>${p.time}</span></div>
+        <div style="font-size:13px">${p.text}</div>
+        <div class="social-actions">
+          <span>💬 ${p.replies}</span>
+          <span>🔁 ${Math.floor(p.likes * 0.4)}</span>
+          <span>❤️ ${p.likes}</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function initFeed() {
+    const container = document.getElementById('feedContainer');
+    container.innerHTML = samplePosts.map(renderPost).join('');
+  }
+
+  function addSamplePost() {
+    const container = document.getElementById('feedContainer');
+    const p = extraPosts[extraIdx % extraPosts.length];
+    extraIdx++;
+    container.insertAdjacentHTML('afterbegin', renderPost(p));
+  }
+
+  // Copy Email BSSN (TLP:RED)
+  function copyEmail() {
+    const lines = [
+      'Dari: bantuan70@bssn.go.id',
+      'Kepada: ttis@bni.co.id',
+      'Tanggal: Minggu, 20 Desember 2026, 05.00 WIB',
+      'Subjek: [TLP:RED] Notifikasi Anomali Lalu Lintas Data Keluar pada Infrastruktur PT Bank Negara Indonesia (Persero) Tbk',
+      '',
+      'Yth. Tim Tanggap Insiden Siber (TTIS)',
+      'PT Bank Negara Indonesia (Persero) Tbk',
+      '',
+      'Berdasarkan hasil pemantauan keamanan siber nasional pada Minggu, 20 Desember 2026 pukul 04.45 WIB, kami mengidentifikasi adanya anomali lalu lintas data keluar (outbound traffic) yang mencurigakan dari rentang alamat IP infrastruktur milik PT Bank Negara Indonesia (Persero) Tbk menuju alamat IP eksternal yang terindikasi berasosiasi dengan aktivitas Command and Control (C2).',
+      '',
+      'Ringkasan temuan awal sebagai bahan verifikasi internal:',
+      '• Waktu Deteksi: Minggu, 20 Desember 2026, 04.12 – 04.45 WIB',
+      '• Kategori Temuan: Anomali Outbound Traffic / Dugaan Eksfiltrasi Data',
+      '• Tingkat Keparahan: Tinggi (High)',
+      '• Klasifikasi Informasi: TLP:RED (Hanya untuk penerima langsung yang disebutkan; dilarang disebarluaskan di luar peserta penanganan insiden.)',
+      '• Indikator Awal (IoC):',
+      '  - Alamat IP Tujuan: 185.220.101.xxx (port 443 / HTTPS terenkripsi)',
+      '  - Pola Trafik: Koneksi berulang dengan volume pengiriman data keluar yang tidak wajar (beaconing dan transfer beban besar)',
+      '  - Sistem Sumber Terindikasi: Segmen jaringan internal layanan perbankan (core/middleware)',
+      '',
+      'Mohon TTIS PT Bank Negara Indonesia (Persero) Tbk segera melakukan validasi log, isolasi host terindikasi, identifikasi dampak, dan menyampaikan laporan perkembangan awal paling lambat 2 jam sejak notifikasi ini diterima.',
+      '',
+      'Hormat kami,',
+      'Tim Bantuan Teknis & Pemantauan Keamanan Siber (Bantuan70)',
+      'Badan Siber dan Sandi Negara (BSSN) | bantuan70@bssn.go.id'
+    ];
+
+    const text = lines.join('\n');
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Isi email notifikasi BSSN (TLP:RED) berhasil disalin.');
+    } catch (e) {
+      showToast('Gagal menyalin teks secara otomatis.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Init default UI
+  render(1,true);
+</script>
+</body>
+</html>
