@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CYBER WAR ROOM TTX — Peta Alur Cerita Inject 1–8 (BNI)</title>
+<style>
+:root{
+  --bg:#030914;--panel:#081326;--card:#0c1d38;--hud:#183661;--deep:#050e1e;
+  --cyan:#38bdf8;--amber:#fbbf24;--red:#f43f5e;--green:#10b981;--violet:#a78bfa;
+  --ink:#f1f5f9;--dim:#94a3b8;--soft:#cbd5e1;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --grid:rgba(24,54,97,.16);--shadow:0 14px 36px rgba(0,0,0,.45);
+}
+body.light{
+  --bg:#eef3f9;--panel:#ffffff;--card:#f3f7fc;--hud:#c9d8ea;--deep:#f6f9fd;
+  --cyan:#0369a1;--amber:#b45309;--red:#be123c;--green:#047857;--violet:#6d28d9;
+  --ink:#0f2742;--dim:#55708e;--soft:#334e6b;--grid:rgba(40,90,150,.07);--shadow:0 8px 22px rgba(15,39,66,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background-color:var(--bg);background-image:radial-gradient(circle at 50% 0%,rgba(56,189,248,.12),transparent 55%),radial-gradient(circle at 90% 90%,rgba(244,63,94,.08),transparent 50%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:auto,auto,32px 32px,32px 32px;color:var(--ink);font-family:var(--sans);min-height:100vh;transition:background-color .3s,color .3s}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:60;background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.18) 50%);background-size:100% 4px;opacity:.3}
+body.light .scan{display:none}
+button{font-family:var(--sans);cursor:pointer;border:1px solid var(--hud);background:var(--card);color:var(--ink);font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+button:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.btn-p{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:#38bdf8;color:#fff}
+.btn-on{border-color:var(--green);color:var(--green)}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--hud)}
+.hin{max-width:1520px;margin:0 auto;padding:11px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}
+.radar{width:46px;height:46px;border-radius:12px;background:radial-gradient(circle,rgba(56,189,248,.2),var(--panel));border:1px solid rgba(56,189,248,.45);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;font-size:20px}
+.radar::before{content:'';position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 70%,rgba(56,189,248,.45) 100%);animation:spin 3.5s linear infinite}
+.radar span{position:relative}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag{font:700 11px var(--mono);letter-spacing:.1em;padding:2px 8px;border-radius:6px;background:rgba(56,189,248,.14);color:var(--cyan);border:1px solid rgba(56,189,248,.35)}
+.tag.red{background:rgba(244,63,94,.14);color:var(--red);border-color:rgba(244,63,94,.45)}
+.live{font:700 11px var(--mono);color:var(--green);display:inline-flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pd 1.5s infinite}
+@keyframes pd{50%{opacity:.35;transform:scale(1.35)}}
+h1{font-size:clamp(1.05rem,2vw,1.45rem);font-weight:800;letter-spacing:.02em;margin-top:3px}
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.clock{font:800 13px var(--mono);padding:7px 12px;border-radius:10px;background:var(--card);border:1px solid var(--hud)}
+.clock b{color:var(--amber)}
+.defcon{display:flex;align-items:center;gap:9px;padding:6px 12px;border-radius:10px;font:800 11.5px var(--mono);border:1px solid var(--hud);transition:all .35s}
+.defcon .bars{display:flex;gap:3px}
+.defcon .bars i{width:6px;height:16px;border-radius:2px;background:rgba(148,163,184,.25);transition:background .3s}
+.defcon.crit{border-color:rgba(244,63,94,.7);background:rgba(244,63,94,.15);color:var(--red);animation:ba 1.6s infinite}
+.defcon.elev{border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.13);color:var(--amber)}
+.defcon.rec{border-color:rgba(16,185,129,.6);background:rgba(16,185,129,.13);color:var(--green)}
+.defcon.pre{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.12);color:var(--violet)}
+@keyframes ba{50%{box-shadow:0 0 24px rgba(244,63,94,.45)}}
+.prog{height:3px;background:var(--deep)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber),var(--red));transition:width .5s}
+.ticker{background:var(--deep);border-bottom:1px solid var(--hud);padding:6px 20px;display:flex;gap:12px;align-items:center;font:11.5px var(--mono);overflow:hidden}
+.ticker b{background:rgba(244,63,94,.16);color:var(--red);border:1px solid rgba(244,63,94,.45);padding:2px 8px;border-radius:5px;white-space:nowrap}
+.ticker span{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker span.go{animation:tk .5s ease}
+@keyframes tk{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+
+main{max-width:1520px;margin:0 auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.box{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--hud);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.bh{padding:12px 18px;background:color-mix(in srgb,var(--deep) 90%,transparent);border-bottom:1px solid var(--hud);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.bt{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.bs{font:700 10.5px var(--mono);color:var(--dim)}
+.ilx{font:700 9.5px var(--mono);color:var(--amber);border:1px solid var(--amber);border-radius:99px;padding:1px 7px}
+
+/* INJECT SELECTOR */
+.sel{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:12px 14px}
+.pill{text-align:left;padding:9px 10px;border-radius:11px;background:var(--deep);border:1px solid var(--hud);color:var(--dim);display:flex;flex-direction:column;gap:3px;position:relative;overflow:hidden}
+.pill .t{display:flex;justify-content:space-between;font:800 10px var(--mono)}
+.pill .n{font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.25}
+.pill .h{font:700 9.5px var(--mono);opacity:.8}
+.pill.done{border-color:rgba(16,185,129,.5)}
+.pill.on{border-color:var(--amber);background:rgba(251,191,36,.12);box-shadow:0 0 16px rgba(251,191,36,.22)}
+.pill.on.crit{border-color:var(--red);background:rgba(244,63,94,.13);box-shadow:0 0 16px rgba(244,63,94,.3)}
+.pill.on.rec{border-color:var(--green);background:rgba(16,185,129,.13)}
+.pill.on::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--amber)}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button.on{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,.1)}
+
+/* WORKSPACE */
+.ws{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.svgw{background:radial-gradient(circle at center,color-mix(in srgb,var(--card) 70%,transparent),var(--deep));padding:10px;overflow-x:auto}
+svg#map{width:100%;height:auto;max-height:460px;min-width:760px;display:block;user-select:none}
+.lane-lbl{font:800 11px var(--mono);letter-spacing:.12em}
+.nd{cursor:pointer}
+.nd rect{transition:all .35s}
+.nd text{pointer-events:none}
+.nd .ttl{font:800 10.5px var(--sans);fill:var(--ink)}
+.nd .sub{font:700 9px var(--mono);fill:var(--dim)}
+.nd .ic{font-size:18px}
+.nd.dimn{opacity:.28}
+.nd.hot rect.bg{stroke-width:2.5}
+.nd.hot .halo{opacity:1;animation:halo 1.6s ease-in-out infinite}
+.halo{opacity:0;transform-box:fill-box;transform-origin:center}
+@keyframes halo{50%{opacity:.25;transform:scale(1.06)}}
+.edge{fill:none;stroke-width:2;transition:opacity .35s}
+.edge.flow{stroke-dasharray:9 7;animation:dash .9s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.edge.dimn{opacity:.12}
+.band{transition:opacity .35s}
+.legend{display:flex;gap:12px;font:700 10.5px var(--mono);color:var(--dim);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* STORY */
+.story{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tchip{font:800 11.5px var(--mono);color:var(--amber);background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);padding:4px 10px;border-radius:8px}
+.inum{font:800 11.5px var(--mono);color:var(--cyan)}
+.shead{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:10px;line-height:1.25}
+.shead .ic{font-size:1.6rem;display:inline-block;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.ssub{font-size:12.5px;font-weight:700;color:var(--cyan)}
+.card{background:var(--deep);border:1px solid var(--hud);border-radius:12px;padding:12px 14px}
+.lbl{font:800 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);margin-bottom:7px;display:flex;justify-content:space-between;gap:6px}
+.facts{list-style:none;display:flex;flex-direction:column;gap:6px}
+.facts li{font-size:12.8px;line-height:1.5;color:var(--soft);padding-left:16px;position:relative;animation:fin .4s ease both}
+.facts li::before{content:'▸';position:absolute;left:0;color:var(--amber)}
+@keyframes fin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.press{display:flex;flex-wrap:wrap;gap:6px}
+.press span{font:800 10.5px var(--mono);padding:3px 9px;border-radius:99px;border:1px solid var(--hud);color:var(--dim)}
+.press span.on{color:var(--red);border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.12)}
+.link-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link-row a{text-decoration:none}
+.open{font:800 12px var(--sans);color:#fff;background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #38bdf8;border-radius:10px;padding:9px 14px;display:inline-flex;gap:6px;align-items:center}
+.nav{display:flex;gap:6px;margin-left:auto}
+.bridge{font-size:12px;line-height:1.5;color:var(--soft)}
+.bridge b{color:var(--ink)}
+
+/* DWELL & HARI H */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.strip{padding:30px 22px 14px}
+.axis{position:relative;height:16px;border-radius:99px;background:var(--card);border:1px solid var(--hud)}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:repeating-linear-gradient(135deg,rgba(244,63,94,.85) 0 8px,rgba(244,63,94,.55) 8px 16px);transition:width 1.6s ease}
+.ret{position:absolute;top:-7px;bottom:-7px;border:2px dashed var(--cyan);border-radius:8px}
+.ret span{position:absolute;left:4px;top:-17px;font:800 9.5px var(--mono);color:var(--cyan);white-space:nowrap}
+.mk{position:absolute;top:-25px;transform:translateX(-50%);font-size:15px;cursor:pointer;transition:transform .2s;filter:drop-shadow(0 0 5px rgba(244,63,94,.7))}
+.mk:hover{transform:translateX(-50%) scale(1.25)}
+.mk.on{animation:bob 1s ease-in-out infinite}
+.months{position:relative;height:14px;margin-top:6px;font:700 9.5px var(--mono);color:var(--dim)}
+.months span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.dwbig{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;gap:10px;flex-wrap:wrap}
+.dwbig b{font:900 30px var(--mono);color:var(--red)}
+.dwbig small{font:700 11px var(--mono);color:var(--dim)}
+.events{margin-top:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.ev{font-size:11px;line-height:1.4;padding:6px 8px;border-radius:8px;background:var(--deep);border:1px solid var(--hud);color:var(--soft);cursor:pointer}
+.ev b{font:800 10px var(--mono);color:var(--amber);display:block}
+.ev.on{border-color:var(--red);background:rgba(244,63,94,.1)}
+.day{padding:30px 22px 14px}
+.dtrack{position:relative;height:120px;border-radius:12px;background:var(--deep);border:1px solid var(--hud)}
+.blk{position:absolute;height:30px;border-radius:7px;font:800 10px var(--mono);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;opacity:.55;border:1px solid rgba(255,255,255,.2);white-space:nowrap;overflow:hidden}
+.blk.on{opacity:1;box-shadow:0 0 16px currentColor;transform:scaleY(1.12);z-index:2}
+.tick{position:absolute;top:-5px;width:2px;height:10px;background:var(--amber)}
+.tickl{position:absolute;top:-20px;transform:translateX(-50%);font:800 9px var(--mono);color:var(--amber);white-space:nowrap}
+.hours{position:relative;height:14px;margin-top:6px;font:700 9.5px var(--mono);color:var(--dim)}
+.hours span{position:absolute;transform:translateX(-50%)}
+.now{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--red);box-shadow:0 0 10px var(--red);transition:left 1.2s ease}
+.now::before{content:'⏱';position:absolute;top:-18px;left:-7px;font-size:13px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;padding:12px 14px}
+.kpi{background:var(--deep);border:1px solid var(--hud);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:all .3s}
+.kpi:hover,.kpi.on{border-color:var(--red);box-shadow:0 0 14px rgba(244,63,94,.25)}
+.kpi b{display:block;font:900 19px var(--mono);color:var(--red)}
+.kpi small{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:3px;line-height:1.3}
+.kpi i{display:block;font:800 9px var(--mono);color:var(--cyan);font-style:normal;margin-top:4px}
+
+/* NOTES */
+.notes{padding:12px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.note{background:var(--deep);border:1px solid var(--hud);border-left:3px solid var(--cyan);border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5;color:var(--soft)}
+.note b{display:block;color:var(--cyan);font-size:12px;margin-bottom:4px}
+.note .ij{font:800 9.5px var(--mono);color:var(--cyan)}
+/* KRONOLOGI BERURUTAN */
+/* SNAKE FLOWCHART */
+.snake{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:stretch;max-width:1260px;margin:0 auto;padding:26px 18px 44px;row-gap:0}
+.snake>.fx{align-self:center}
+.snake .term,.snake .ph{justify-self:center}
+.snake .ph{grid-column:1/-1}
+.snake .vc{justify-self:center;align-self:stretch;min-height:54px}
+.hc{position:relative;height:4px;margin:0 8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--cc,var(--cyan)) 0 9px,transparent 9px 15px);background-size:15px 4px;animation:flowh .7s linear infinite}
+.hc.rtl{animation-direction:reverse}
+@keyframes flowh{to{background-position:15px 0}}
+.hc::after{content:'';position:absolute;right:-9px;top:50%;transform:translateY(-50%);border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:11px solid var(--cc,var(--cyan))}
+.hc.rtl::after{right:auto;left:-9px;border-left:0;border-right:11px solid var(--cc,var(--cyan))}
+.hc::before{content:'';position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:runr 1.3s ease-in-out infinite}
+.hc.rtl::before{animation-name:runl}
+@keyframes runr{0%{left:0;opacity:0}15%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}
+@keyframes runl{0%{left:calc(100% - 10px);opacity:0}15%{opacity:1}100%{left:0;opacity:0}}
+.hc.p1,.vc.p1{--cc:var(--violet)}.hc.p2,.vc.p2{--cc:var(--red)}
+.turn{position:relative;justify-self:center;width:4px;min-height:54px}
+.sb{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--hud);background:var(--deep);cursor:pointer;min-height:168px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.sb:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.sb .hd{display:flex;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px dashed var(--hud)}
+.sb.p1 .hd{background:rgba(167,139,250,.14)}.sb.p2 .hd{background:rgba(244,63,94,.11)}
+.sb .no{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 11.5px var(--mono);color:#fff;flex-shrink:0}
+.sb.p1 .no{background:var(--violet)}.sb.p2 .no{background:var(--red)}
+.sb .tm{font:800 11px var(--mono);color:var(--amber);margin-left:auto;text-align:right}
+.sb .bd{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sb .ti{font-size:13.5px;font-weight:800;display:flex;gap:7px;align-items:flex-start;line-height:1.3}
+.sb .ti .e{font-size:19px;line-height:1}
+.sb .ds{font-size:11.8px;line-height:1.5;color:var(--soft)}
+.sb .ij{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+.sb .ij span{font:800 9.5px var(--mono);color:var(--cyan);border:1px solid rgba(56,189,248,.4);border-radius:99px;padding:1px 7px}
+.sb.crit .ti{color:var(--red)}
+.sb.cur{border-color:var(--amber);box-shadow:0 0 26px rgba(251,191,36,.38);transform:scale(1.03);z-index:2}
+.dirtag{font:800 9.5px var(--mono);color:var(--dim);justify-self:center;align-self:center}
+@media(max-width:980px){.snake{display:flex;flex-direction:column;align-items:stretch}.snake .hc{height:44px;width:4px;margin:6px auto;background:repeating-linear-gradient(180deg,var(--cc) 0 9px,transparent 9px 15px);background-size:4px 15px}.snake .hc::after,.snake .hc.rtl::after{left:50%;right:auto;top:auto;bottom:-8px;transform:translateX(-50%);border:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid var(--cc)}.snake .hc::before{display:none}.snake .turn,.snake .vc{align-self:center}.snake>.fx.sb{align-self:stretch;width:100%}}
+/* PANAH KETERIKATAN */
+.snake{position:relative;padding-left:78px!important;padding-right:78px!important}
+.snake>.fx{position:relative;z-index:1}
+svg.lk{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+svg.lk.off{display:none}
+.lkp{fill:none;stroke:var(--amber);stroke-width:2.2;stroke-dasharray:7 6;stroke-linejoin:round;opacity:.38;animation:dash .9s linear infinite;transition:opacity .3s,stroke-width .3s}
+.lkp.on{opacity:1;stroke-width:3.2;filter:drop-shadow(0 0 5px rgba(251,191,36,.8))}
+.lkp.dim{opacity:.08}
+.lkp.hid{opacity:0}
+.lkb circle{fill:var(--amber);stroke:var(--bg);stroke-width:2}
+.lkb text{font:900 10px var(--mono);fill:#1a1200;text-anchor:middle;dominant-baseline:central}
+.lkb{transition:opacity .3s}.lkb.dim{opacity:.15}.lkb.hid{opacity:0}
+.sb.rel{outline:2px dashed var(--amber);outline-offset:3px}
+.lkleg{max-width:1260px;margin:0 auto 26px;padding:0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.lkleg.off{display:none}
+.lki{display:flex;gap:10px;align-items:flex-start;padding:8px 11px;border-radius:10px;background:var(--deep);border:1px solid var(--hud);cursor:pointer;font-size:12px;line-height:1.45;color:var(--soft);transition:border-color .2s}
+.lki:hover{border-color:var(--amber)}
+.lki .b{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--amber);color:#1a1200;font:900 11px var(--mono);display:flex;align-items:center;justify-content:center}
+.lki .ft{font:800 10.5px var(--mono);color:var(--amber);display:block}
+.lkh{max-width:1260px;margin:0 auto 8px;padding:0 18px;font:800 11px var(--mono);letter-spacing:.1em;color:var(--amber)}
+/* TABS */
+.tabs{max-width:1520px;margin:14px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+.tabb{padding:10px 16px;border-radius:12px 12px 0 0;font-size:13px;opacity:.7}
+.tabb.on{opacity:1;border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,.12);box-shadow:0 0 14px rgba(56,189,248,.2)}
+.tabb .nw{font:800 9px var(--mono);background:var(--red);color:#fff;border-radius:99px;padding:1px 6px}
+main[hidden]{display:none!important}
+/* FLOWCHART VERTIKAL */
+.fv{max-width:880px;margin:0 auto;padding:26px 16px 40px;display:flex;flex-direction:column;align-items:center}
+.fx{transition:opacity .55s ease,transform .55s ease}
+.fx.hide{opacity:.08;transform:translateY(18px)}
+.term{padding:12px 30px;border-radius:999px;font:900 13px var(--mono);letter-spacing:.08em;text-align:center;border:2px solid;box-shadow:0 0 22px currentColor}
+.term small{display:block;font:700 10.5px var(--mono);letter-spacing:0;opacity:.8;margin-top:2px}
+.term.st{color:var(--violet);background:rgba(167,139,250,.12)}
+.term.en{color:var(--green);background:rgba(16,185,129,.12)}
+.ph{position:relative;padding:10px 26px;font:900 12px var(--mono);letter-spacing:.12em;text-align:center;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);min-width:420px}
+.ph small{display:block;font:700 10px var(--mono);letter-spacing:0;opacity:.85}
+.ph.p1{background:linear-gradient(90deg,rgba(167,139,250,.35),rgba(167,139,250,.15));color:var(--violet)}
+.ph.p2{background:linear-gradient(90deg,rgba(244,63,94,.35),rgba(244,63,94,.15));color:var(--red)}
+.cn{position:relative;width:4px;height:46px;border-radius:4px;background:repeating-linear-gradient(180deg,var(--cc,var(--cyan)) 0 8px,transparent 8px 14px);background-size:4px 14px;animation:flowd .7s linear infinite;opacity:.85}
+.cn::after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid var(--cc,var(--cyan))}
+.cn::before{content:'';position:absolute;left:50%;top:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:drop 1.3s ease-in infinite}
+@keyframes flowd{to{background-position:0 14px}}
+@keyframes drop{0%{top:-4px;opacity:0}15%{opacity:1}100%{top:38px;opacity:0}}
+.cn.p1{--cc:var(--violet)}.cn.p2{--cc:var(--red)}
+.fbx{width:100%;display:grid;grid-template-columns:128px 1fr;gap:0;border-radius:14px;overflow:hidden;border:1px solid var(--hud);background:var(--deep);cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s}
+.fbx:hover{transform:translateX(4px);border-color:var(--cyan)}
+.fbx .tc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 8px;text-align:center;border-right:1px dashed var(--hud)}
+.fbx.p1 .tc{background:rgba(167,139,250,.12)}.fbx.p2 .tc{background:rgba(244,63,94,.10)}
+.fbx .no{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 12px var(--mono);color:#fff}
+.fbx.p1 .no{background:var(--violet)}.fbx.p2 .no{background:var(--red)}
+.fbx .tm{font:800 11px var(--mono);color:var(--amber);line-height:1.25}
+.fbx .bd{padding:11px 14px;display:flex;flex-direction:column;gap:5px}
+.fbx .ti{font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.fbx .ti .e{font-size:20px}
+.fbx .ds{font-size:12.3px;line-height:1.5;color:var(--soft)}
+.fbx .ij{display:flex;gap:5px;flex-wrap:wrap}
+.fbx .ij span{font:800 9.5px var(--mono);color:var(--cyan);border:1px solid rgba(56,189,248,.4);border-radius:99px;padding:1px 7px}
+.fbx.cur{border-color:var(--amber);box-shadow:0 0 24px rgba(251,191,36,.35);transform:scale(1.02)}
+.fbx.crit .ti{color:var(--red)}
+@media(max-width:700px){.fbx{grid-template-columns:1fr}.fbx .tc{flex-direction:row;border-right:0;border-bottom:1px dashed var(--hud)}.ph{min-width:0;width:100%}}
+.kro-wrap{padding:14px}
+.phase{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font:800 11px var(--mono);letter-spacing:.1em}
+.phase::after{content:'';flex:1;height:1px;background:var(--hud)}
+.phase.p1{color:var(--violet)}.phase.p2{color:var(--red)}
+.kgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 26px;margin-bottom:18px}
+.kb{position:relative;background:var(--deep);border:1px solid var(--hud);border-radius:12px;padding:10px 11px 9px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:all .35s;opacity:1}
+.kb:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.kb.hide{opacity:.12;transform:translateY(8px)}
+.kb.pop{animation:kpop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes kpop{0%{transform:scale(.85);opacity:.2}100%{transform:none;opacity:1}}
+.kb:not(:nth-child(6n)):not(:last-child)::after{content:'➜';position:absolute;right:-21px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--dim)}
+.kb.hl{border-color:var(--amber);background:rgba(251,191,36,.10);box-shadow:0 0 14px rgba(251,191,36,.22)}
+.kb.p1.hl{border-color:var(--violet);background:rgba(167,139,250,.12);box-shadow:0 0 14px rgba(167,139,250,.25)}
+.kb.cur{border-color:var(--red)!important;box-shadow:0 0 18px rgba(244,63,94,.45)!important}
+.kb .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.kb .no{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font:900 10.5px var(--mono);color:#fff;background:var(--red)}
+.kb.p1 .no{background:var(--violet)}
+.kb .tm{font:800 9.5px var(--mono);color:var(--amber);text-align:right}
+.kb .ti{font-size:12px;font-weight:800;line-height:1.3;color:var(--ink)}
+.kb .ti .e{margin-right:4px}
+.kb .ds{font-size:11px;line-height:1.45;color:var(--soft)}
+.kb .ij{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.kb .ij span{font:800 9px var(--mono);color:var(--cyan);border:1px solid rgba(56,189,248,.4);border-radius:99px;padding:1px 6px}
+.kctl{display:flex;gap:6px;flex-wrap:wrap}
+/* MODAL (gaya Bank Jakarta) */
+.mbg{position:fixed;inset:0;z-index:80;background:rgba(2,6,15,.84);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.mbg.open{display:flex}
+.mcard{background:var(--panel);border:1px solid var(--hud);border-radius:16px;max-width:940px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.75)}
+.mhead{padding:15px 20px;background:var(--deep);border-bottom:1px solid var(--hud);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mbody{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:0}
+.mitem{position:relative;padding:12px 14px 12px 52px;border-radius:12px;background:var(--card);border:1px solid var(--hud);cursor:pointer;transition:all .2s;animation:fin .35s ease both}
+.mitem:hover{border-color:var(--cyan)}
+.mitem.current{border-color:var(--amber);background:rgba(251,191,36,.1)}
+.mitem .mn{position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:900 12px var(--mono);color:#fff}
+.mitem .mt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.mitem .mt b{font-size:14px}
+.mitem .mt span{font:800 11px var(--mono);color:var(--amber)}
+.mitem p{font-size:12.5px;line-height:1.5;color:var(--soft);margin-bottom:5px}
+.mitem .br{font-size:11.5px;color:var(--amber)}
+.mdown{text-align:center;color:var(--dim);font-size:15px;line-height:1;padding:4px 0}
+@media(max-width:1200px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.kb::after{display:none}}
+@media(max-width:700px){.kgrid{grid-template-columns:1fr 1fr}}
+footer{text-align:center;font-size:11px;color:var(--dim);padding:6px 0 24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--cyan);color:var(--ink);padding:9px 16px;border-radius:10px;font-weight:700;font-size:12.5px;opacity:0;transition:all .3s;z-index:70}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:1200px){.ws,.two{grid-template-columns:1fr}.sel{grid-template-columns:repeat(4,1fr)}.kpis{grid-template-columns:repeat(3,1fr)}.notes{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.sel{grid-template-columns:repeat(2,1fr)}.notes{grid-template-columns:1fr}.events{grid-template-columns:1fr}}
+@media print{.scan,.ticker,header .hud button{display:none}header{position:static}}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+
+<header>
+  <div class="hin">
+    <div class="brand">
+      <div class="radar"><span>🛰️</span></div>
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag">CYBER WAR ROOM</span><span class="tag red">TTX BNI · INJECT 1–8</span><span class="live"><span class="dot"></span>PETA ALUR CERITA</span></div>
+        <h1>Peta Alur Cerita TTX — Dari Penyusupan Vendor hingga Closing</h1>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="clock" id="clk">⏱ <b id="clkT">—</b></div>
+      <div class="defcon pre" id="defcon"><span id="defT">PRA-INSIDEN</span><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <button onclick="openModal()">☰ Peta Kronologi</button>
+      <button class="btn-p" id="playBtn" onclick="togglePlay()">▶ Tur Otomatis</button>
+      <button onclick="go(cur-1)">◀</button><button onclick="go(cur+1)">▶</button>
+      <button id="sndBtn" class="btn-on" onclick="toggleSound()">🔊 Suara</button>
+      <button id="themeBtn" onclick="toggleTheme()">☀️ Mode Terang</button>
+    </div>
+  </div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="ticker"><b id="tkB">INTEL</b><span id="tkT">Pilih inject di bawah, atau tekan ▶ Tur Otomatis untuk menelusuri seluruh cerita.</span></div>
+</header>
+
+<nav class="tabs"><button class="tabb on" id="tb-peta" onclick="showTab('peta')">🗺️ Peta Alur &amp; Briefing</button><button class="tabb" id="tb-kro" onclick="showTab('kro')">🧾 Kronologi Flowchart <span class="nw">BARU</span></button></nav>
+<main id="pane-peta">
+  <!-- PILIH INJECT -->
+  <section class="box">
+    <div class="bh">
+      <div class="bt">🧭 Delapan Inject <span class="bs">klik untuk menelusuri · ← → untuk pindah · Spasi untuk tur</span></div>
+      <div class="modes"><button id="mInj" class="on" onclick="setMode('inj')">Urutan Inject (1 → 8)</button><button id="mKro" onclick="setMode('kro')">Urutan Kejadian (kronologis)</button></div>
+    </div>
+    <div class="sel" id="sel"></div>
+  </section>
+
+  <!-- PETA -->
+  <section>
+    <div class="box">
+      <div class="bh">
+        <div class="bt">🗺️ Peta Rantai Serangan &amp; Respons</div>
+        <div class="legend"><span><i style="background:var(--red)"></i>Jejak penyerang</span><span><i style="background:var(--cyan)"></i>Respons BNI (hari H)</span><span><i style="background:var(--amber)"></i>Kaitan</span></div>
+      </div>
+      <div class="svgw"><svg id="map" viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    </div>
+
+  </section>
+
+  <!-- BRIEFING + DWELL + HARI H -->
+  <section class="ws">
+    <div class="box">
+      <div class="bh"><div class="bt">📡 Briefing Inject</div><div class="bs" id="pos">1 / 8</div></div>
+      <div class="story" id="story"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="box">
+      <div class="bh"><div class="bt">🕳️ Fase Senyap Penyerang — Dwell Time</div><div class="bs">23 Jun → 20 Des 2026</div></div>
+      <div class="strip">
+        <div class="axis" id="dAxis"><div class="fill" id="dFill"></div><div class="ret" id="dRet"></div></div>
+        <div class="months" id="dMon"></div>
+        <div class="dwbig"><div><b id="dN">0</b> <small>hari dwell time</small></div><small><span style="color:var(--cyan)">▭ kotak biru putus-putus</span> = jendela retensi backup 90 hari (Inject 4) · lebih pendek dari masa penyusupan (Inject 8)</small></div>
+        <div class="events" id="dEv"></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="bh"><div class="bt">🕐 Hari H — Minggu, 20 Desember 2026</div><div class="bs">jam WIB · klik blok untuk membuka inject</div></div>
+      <div class="day">
+        <div class="dtrack" id="dTrack"><div class="now" id="now" style="left:0"></div></div>
+        <div class="hours" id="hrs"></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--dim)">Penanda kuning: kejadian penting di dalam inject (03.05 SIEM dimatikan · 04.00 enkripsi · 04.10 alarm CSOC · 04.40 reboot · 05.00 email BSSN).</div>
+      </div>
+    </div>
+      </div>
+  </section>
+
+  <!-- KPI -->
+  <section class="box">
+    <div class="bh"><div class="bt">📊 Angka Kunci dari Naskah</div><div class="bs">klik angka untuk melihat inject asalnya</div></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <!-- CATATAN ALUR CERITA -->
+  <section class="box">
+    <div class="bh"><div class="bt">📌 Catatan Alur Cerita <span class="bs">keterangan penting agar rangkaian inject dipahami utuh</span></div></div>
+    <div class="notes">
+      <div class="note"><b>🕳️ Dwell time dihitung sejak vendor</b>Dwell time ±180 hari dihitung sejak penyusupan pertama ke <i>ekosistem</i> BNI, yaitu vendor TI pihak ketiga (23 Juni). Hingga akhir September penyerang masih berada di sistem vendor, dan baru masuk ke jaringan BNI sejak Oktober. Karena itu arsip akhir September masih bersih, dan menjadi satu-satunya titik pemulihan bersih dalam retensi 90 hari.<br><span class="ij">INJECT 3 · 6 · 8</span></div>
+      <div class="note"><b>📦 Arsip September terverifikasi</b>Pemindaian arsip akhir September yang belum selesai pada pukul 13.00 (Inject 4) dituntaskan CRT menjelang pukul 14.00: tidak ditemukan webshell maupun akun svc_backup_adm2. Arsip itu pun dinyatakan terverifikasi bersih saat rapat opsi pemulihan (Inject 6).<br><span class="ij">INJECT 4 · 6</span></div>
+      <div class="note"><b>📤 Asal 1,2 juta data</b>Data nasabah yang dipakai untuk memeras (Inject 7) diambil penyerang secara bertahap sejak Oktober 2026 (Inject 8). Lalu lintas data keluar inilah yang dilaporkan BSSN pukul 05.00 WIB (Inject 1).<br><span class="ij">INJECT 1 · 7 · 8</span></div>
+      <div class="note"><b>🕐 Urutan Inject 1 dan 2</b>Inject 1 menggambarkan apa yang dilihat manajemen dan publik pada pagi hari. Inject 2 adalah hasil investigasi teknis yang menjelaskan apa yang sebenarnya terjadi pada dini hari (03.05 – 04.40).<br><span class="ij">INJECT 1 · 2</span></div>
+      <div class="note"><b>⚖️ Aktivitas lanjutan Inject 6</b>Naskah tidak menetapkan opsi yang dipilih. Setelah memilih opsi, peserta menyusun sendiri aktivitas lanjutan pasca-keputusan: langkah pemulihan pertama, pencegahan agar akses penyerang tidak kembali, rekonstruksi data (bila memilih B), dan pesan kepada nasabah serta regulator.<br><span class="ij">INJECT 6</span></div>
+    </div>
+  </section>
+
+  <footer>Ilustrasi skenario latihan Table Top Exercise (TTX) · Bukan representasi kondisi operasional aktual Bank BNI.</footer>
+</main>
+
+<main id="pane-kro" hidden>
+  <section class="box">
+    <div class="bh">
+      <div class="bt">🧾 Kronologi Flowchart <span class="bs">18 kejadian mengalir dari atas ke bawah · klik kotak untuk membuka briefing inject</span></div>
+      <div class="kctl"><button class="btn-p" id="kroPlay" onclick="playKro()">▶ Putar Alur</button><button onclick="showAllKro()">☰ Tampilkan Semua</button><button id="lkBtn" class="btn-on" onclick="toggleLinks()">🔗 Keterikatan: Nyala</button></div>
+    </div>
+    <div class="snake" id="fv"></div>
+    <div class="lkh" id="lkh">🔗 PANAH KETERIKATAN · arahkan kursor ke kotak atau ke daftar di bawah untuk menyorot hubungannya</div>
+    <div class="lkleg" id="lkleg"></div>
+  </section>
+  <footer>Ilustrasi skenario latihan Table Top Exercise (TTX) · Bukan representasi kondisi operasional aktual Bank BNI.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<div class="mbg" id="mbg" onclick="if(event.target===this)closeModal()">
+  <div class="mcard" role="dialog" aria-modal="true">
+    <div class="mhead"><div><div style="font:800 10.5px var(--mono);color:var(--cyan)">IKHTISAR LENGKAP 8 INJECT · URUTAN <span id="mMode">INJECT</span></div><div style="font-size:17px;font-weight:800">Peta Kronologi — TTX BNI</div></div><button onclick="closeModal()">✕ Tutup</button></div>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- DATA (fakta dari naskah tiap inject) ---------- */
+const INJ=[
+ {n:1,ic:'📢',time:'07.00 – 08.30 WIB',short:'Tekanan Eksternal',title:'Tekanan Eksternal, Komplain Publik, & Notifikasi BSSN',lvl:'crit',
+  file:'BNI TTX Inject 1 - Tekanan Eksternal Komplain Publik Notifikasi BSSN Interaktif.html',
+  facts:['Nasabah mengalami kendala pada Mobile Banking, ATM, dan Internet Banking.','Pukul 04.10 WIB, CSOC menerima lonjakan alarm transaksi gagal, awalnya diasumsikan gangguan jaringan operasional biasa.','Pukul 05.00 WIB, BSSN mengirim email resmi (TLP:RED) terkait lalu lintas data keluar mencurigakan dari infrastruktur BNI.','Pukul 07.00 WIB, pengaduan meningkat tajam: 18.500 panggilan masuk dan 42.000 pesan pengaduan.','#BNIDOWN menjadi trending nomor satu nasional.'],
+  press:['Publik','Regulator/BSSN','Teknis'],nodes:['a8','r1'],bridge:'Gejala yang terlihat publik pagi hari — akibat dari serangan dini hari di <b>Inject 2</b>.'},
+ {n:2,ic:'🔒',time:'03.05 – 04.40 WIB',short:'Enkripsi Massal',title:'Kronologi, Enkripsi Massal, Reboot Otomatis, & Dampak Layanan',lvl:'crit',
+  file:'BNI TTX Inject 2 - Kronologi Enkripsi Massal Reboot Otomatis Dampak Layanan Interaktif.html',
+  facts:['Sejak pukul 03.05 WIB, aturan deteksi pada SIEM dinonaktifkan memakai akun administrator yang sah, sehingga SIEM tidak memberi peringatan.','Pukul 04.00 WIB, enkripsi massal dimulai pada server dan database critical, termasuk switching dan core banking.','README_RESTORE.txt ditemukan di 1.420 direktori sistem pada 86 server.','Pukul 04.40 WIB, server utama reboot otomatis yang menghapus bukti volatile memory (RAM); setelah reboot, seluruh server tetap terkunci.','Gangguan layanan perbankan semakin meluas.'],
+  press:['Teknis','Operasional'],nodes:['a8','r2'],bridge:'Inilah penyebab gangguan yang dikeluhkan publik di <b>Inject 1</b>.'},
+ {n:3,ic:'🧅',time:'10.00 – 11.00 WIB',short:'Kebocoran Darkweb',title:'Kebocoran Darkweb & Kredensial VPN (Termasuk Eksploitasi Pihak Ketiga)',lvl:'elev',
+  file:'BNI TTX Inject 3 - Kebocoran Darkweb Kredensial VPN Eksploitasi Pihak Ketiga Interaktif.html',
+  facts:['Tim CSOC, diperkuat notifikasi BSSN, menemukan forum darkweb menjual paket sekitar 12.000 kredensial akun Bank BNI sejak November 2026.','Sistem vendor TI mitra sudah dibobol penyerang sejak Juni 2026.','Sejak Oktober 2026, karyawan termasuk staf infrastruktur TI menerima lowongan kerja palsu yang memakai data kontak karyawan dan nama vendor TI mitra.','Situs rekrutmen palsu meminta data pribadi, login akun kantor, dan unduhan "tes teknis" berisi malware pencuri kata sandi & sesi login — penyerang masuk VPN tanpa MFA.','Akun administrator infrastruktur dipakai mengunduh daftar seluruh akun dari direktori perusahaan (±12.000).'],
+  press:['Teknis','Regulator/BSSN','Pihak ketiga'],nodes:['a1','a2','a3','a4','a6','r3'],bridge:'Menjelaskan <b>pintu masuk</b> penyerang. Kredensial yang sama muncul lagi di <b>Inject 5</b>.'},
+ {n:4,ic:'🧱',time:'11.00 – 13.00 WIB',short:'Isolasi & Backup',title:'Terisolasinya Sistem & Backup Terkontaminasi Webshell',lvl:'crit',
+  file:'BNI TTX Inject 4 - Terisolasinya Sistem Backup Terkontaminasi Webshell Interaktif.html',
+  facts:['Pukul 11.00 WIB, CRT mengisolasi seluruh jaringan internal dan memulai DRP.','Asumsi retensi backup 90 hari: 7 restore point harian, 4 mingguan, dan 3 arsip bulanan.','Hingga 13.00 WIB, seluruh restore point harian & mingguan serta arsip November & Oktober mengandung webshell tersembunyi dan akun fiktif svc_backup_adm2.','Arsip akhir September belum selesai diperiksa.','Pemulihan dari backup terbaru tidak dapat dilakukan.'],
+  press:['Teknis','Operasional'],nodes:['a5','r4'],bridge:'Backup yang tercemar membuat pemulihan sulit — dasar perdebatan di <b>Inject 6</b>.'},
+ {n:5,ic:'🔎',time:'13.00 – 14.00 WIB',short:'Jejak Sabotase',title:'Jejak Sabotase Konsol Backup & Audit Log',lvl:'elev',
+  file:'BNI TTX Inject 5 - Jejak Sabotase Konsol Backup Audit Log Interaktif.html',
+  facts:['Forensik log konsol backup (20 Des, 14.00 WIB) menemukan kejadian 6 Desember 2026 pukul 23.40 WIB (H-14).','Ada percobaan mengubah retensi backup menjadi 7 hari dan perintah ekspor kunci enkripsi.','Keduanya gagal karena ditahan Dual-Authorization.','Threat Actor memakai kata sandi otorisator yang termasuk paket kredensial yang dijual di darkweb sejak November.','Peringatan kegagalan otorisasi tidak pernah dieskalasikan ke SOC karena dianggap kesalahan rutin.'],
+  press:['Teknis','Tata kelola'],nodes:['a6','a7','r5'],bridge:'Paket kredensial dari <b>Inject 3</b> dipakai untuk menyerang backup.'},
+ {n:6,ic:'⚖️',time:'14.00 – 15.00 WIB',short:'Opsi Pemulihan',title:'Debat Opsi Pemulihan & Aktivitas Lanjutan Pasca-Keputusan',lvl:'rec',
+  file:'BNI TTX Inject 6 - Debat Opsi Pemulihan Aktivitas Lanjutan Pasca-Keputusan Interaktif.html',
+  facts:['Recovery Director (RD) mengumpulkan RC, CRT, dan ETF untuk membahas 3 opsi pemulihan.','Pilihan A: restore dari titik terbaru — tercepat, tetapi hampir pasti mengembalikan akun dan webshell penyerang.','Pilihan B: restore dari arsip akhir September yang terverifikasi bersih — bersih, tetapi kekosongan data transaksi sekitar 12 minggu harus direkonstruksi (switching, settlement, data mitra).','Pilihan C: bangun ulang dari golden image lalu hanya memulihkan data — paling aman, tetapi paling lama.'],
+  press:['Teknis','Bisnis'],nodes:['a5','r6'],bridge:'Keputusan pemulihan diambil di tengah tekanan yang memuncak di <b>Inject 7</b>.'},
+ {n:7,ic:'💰',time:'15.00 – 16.00 WIB',short:'Pemerasan & UU PDP',title:'Pemerasan Kebocoran Data Nasabah & Kepatuhan UU PDP (3 × 24 Jam)',lvl:'crit',
+  file:'BNI TTX Inject 7 - Pemerasan Data UU PDP Interaktif.html',
+  facts:['Pukul 15.00 WIB, kelompok peretas mengunggah sampel 500 baris data sensitif nasabah di situs darkweb.','Ancaman: merilis 1,2 juta data nasabah jika tebusan USD 2.000.000 (Bitcoin) tidak dibayar dalam 24 jam.','Regulator, BSSN, Kepolisian, dan Media mendesak konfirmasi resmi.','Tagar #DataBNIBocor ramai di media sosial.','UU PDP: notifikasi ke otoritas dan subjek data maksimal 3 × 24 jam sejak kebocoran diketahui.'],
+  press:['Publik','Regulator/BSSN','Hukum','Pemerasan'],nodes:['a9','r7'],bridge:'Data yang dicuri bertahap (<b>Inject 8</b>) kini dipakai memeras.'},
+ {n:8,ic:'🕳️',time:'16.00 WIB · Closing',short:'Dwell Time & Closing',title:'Pengungkapan Dwell Time (6 Bulan), Serangan Pihak Ketiga, & Closing TTX',lvl:'rec',
+  file:'BNI TTX Inject 8 - War Room Dwell Time.html',
+  facts:['23 Juni 2026: zero-day pada aplikasi publik dipakai membobol vendor TI pihak ketiga — dwell time mulai berjalan.','Oktober 2026: phishing rekrutmen palsu ("dream job") dan penanaman webshell di server backup.','Oktober – Desember 2026: pergerakan lateral dan eksfiltrasi data nasabah secara bertahap.','20 Desember 2026: server dikunci, jejak dihapus lewat reboot, dan tebusan dituntut di darkweb.','Laporan forensik akhir (H+21): dwell time ±180 hari; retensi backup 90 hari tidak efektif karena masa penyusupan lebih panjang.'],
+  press:['Pembelajaran','Pihak ketiga'],nodes:['a1','a2','a3','a4','a5','a6','a7','a8','a9','r8'],bridge:'Menyatukan seluruh potongan cerita Inject 1–7 menjadi satu rantai serangan.'}
+];
+const KRO=[8,3,5,2,1,4,6,7].map(x=>x); // urutan kejadian: prakondisi (8,3,5) lalu hari H
+const KRO_IDX=[7,2,4,1,0,3,5,6];
+
+/* ---------- PETA SVG ---------- */
+const A=[
+ {id:'a1',x:20, ic:'🏢',t:'Zero-day vendor',s:'23 Jun 2026'},
+ {id:'a2',x:128,ic:'🎣',t:'Lowongan palsu',s:'Okt 2026'},
+ {id:'a3',x:236,ic:'🔓',t:'VPN tanpa MFA',s:'sesi dicuri'},
+ {id:'a4',x:344,ic:'📇',t:'Direktori ±12rb',s:'akun admin'},
+ {id:'a5',x:452,ic:'🕸️',t:'Webshell backup',s:'svc_backup_adm2'},
+ {id:'a6',x:560,ic:'🧅',t:'Dijual darkweb',s:'sejak Nov'},
+ {id:'a7',x:668,ic:'🛡️',t:'Sabotase backup',s:'6 Des 23.40'},
+ {id:'a8',x:776,ic:'🔒',t:'SIEM off & enkripsi',s:'20 Des 03.05–04.40'},
+ {id:'a9',x:884,ic:'💰',t:'Pemerasan',s:'20 Des 15.00'}
+];
+const R=[
+ {id:'r2',x:20, n:2,ic:'🔒',t:'Inject 2',s:'03.05–04.40'},
+ {id:'r1',x:128,n:1,ic:'📢',t:'Inject 1',s:'07.00–08.30'},
+ {id:'r3',x:236,n:3,ic:'🧅',t:'Inject 3',s:'10.00–11.00'},
+ {id:'r4',x:344,n:4,ic:'🧱',t:'Inject 4',s:'11.00–13.00'},
+ {id:'r5',x:452,n:5,ic:'🔎',t:'Inject 5',s:'13.00–14.00'},
+ {id:'r6',x:560,n:6,ic:'⚖️',t:'Inject 6',s:'14.00–15.00'},
+ {id:'r7',x:668,n:7,ic:'💰',t:'Inject 7',s:'15.00–16.00'},
+ {id:'r8',x:776,n:8,ic:'🕳️',t:'Inject 8',s:'16.00 · closing'}
+];
+const LINKS=[['a8','r2'],['a8','r1'],['a6','r3'],['a5','r4'],['a7','r5'],['a5','r6'],['a9','r7'],['a1','r8']];
+const W=96,H=62,YA=70,YR=268;
+function buildMap(){
+  const s=$('map'); let h='';
+  h+=`<defs><linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#f43f5e" stop-opacity=".18"/><stop offset="1" stop-color="#f43f5e" stop-opacity=".05"/></linearGradient><linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".16"/><stop offset="1" stop-color="#38bdf8" stop-opacity=".04"/></linearGradient></defs>`;
+  h+=`<rect x="6" y="34" width="988" height="118" rx="14" fill="url(#gA)" stroke="rgba(244,63,94,.35)"/><text x="16" y="26" class="lane-lbl" fill="var(--red)">▲ JEJAK PENYERANG · JUN → 20 DES 2026</text>`;
+  h+=`<rect x="6" y="232" width="988" height="118" rx="14" fill="url(#gR)" stroke="rgba(56,189,248,.35)"/><text x="16" y="372" class="lane-lbl" fill="var(--cyan)">▼ RESPONS BNI · HARI H 20 DES 2026 (URUTAN JAM)</text>`;
+  h+=`<g class="band" id="band"><rect x="236" y="142" width="640" height="16" rx="8" fill="rgba(167,139,250,.18)" stroke="rgba(167,139,250,.5)" stroke-dasharray="4 4"/><text x="556" y="154" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--violet)" font-family="var(--mono)">↔ pergerakan lateral &amp; eksfiltrasi data bertahap · Okt–Des 2026 (Inject 8)</text></g>`;
+  for(let i=0;i<A.length-1;i++){ const a=A[i],b=A[i+1]; h+=`<path class="edge flow" id="e-${a.id}-${b.id}" d="M${a.x+W} ${YA+H/2} L${b.x} ${YA+H/2}" stroke="var(--red)"/>`; }
+  for(let i=0;i<R.length-1;i++){ const a=R[i],b=R[i+1]; h+=`<path class="edge" id="e-${a.id}-${b.id}" d="M${a.x+W} ${YR+H/2} L${b.x} ${YR+H/2}" stroke="var(--cyan)"/>`; }
+  LINKS.forEach(([p,q])=>{ const a=A.find(x=>x.id===p), b=R.find(x=>x.id===q); const x1=a.x+W/2,x2=b.x+W/2; h+=`<path class="edge link" data-a="${p}" data-r="${q}" d="M${x1} ${YA+H} C ${x1} ${(YA+H+YR)/2+10}, ${x2} ${(YA+H+YR)/2-10}, ${x2} ${YR}" stroke="var(--amber)" stroke-dasharray="5 5" opacity=".55"/>`; });
+  const node=(o,y,col,fill)=>`<g class="nd" id="${o.id}" onclick="nodeClick('${o.id}')"><rect class="halo" x="${o.x-4}" y="${y-4}" width="${W+8}" height="${H+8}" rx="14" fill="none" stroke="${col}" stroke-width="2"/><rect class="bg" x="${o.x}" y="${y}" width="${W}" height="${H}" rx="11" fill="${fill}" stroke="${col}" stroke-width="1.2"/><text x="${o.x+W/2}" y="${y+22}" text-anchor="middle" class="ic">${o.ic}</text><text x="${o.x+W/2}" y="${y+39}" text-anchor="middle" class="ttl">${o.t}</text><text x="${o.x+W/2}" y="${y+53}" text-anchor="middle" class="sub">${o.s}</text></g>`;
+  A.forEach(o=>h+=node(o,YA,'var(--red)','var(--panel)'));
+  R.forEach(o=>h+=node(o,YR,'var(--cyan)','var(--panel)'));
+  h+=`<g id="pulse"><circle r="6" fill="var(--amber)"><animate attributeName="opacity" values="1;.3;1" dur="1s" repeatCount="indefinite"/></circle></g>`;
+  s.innerHTML=h;
+}
+function nodeClick(id){
+  if(id[0]==='r'){ const n=+R.find(x=>x.id===id).n; go(order().indexOf(n-1)); return; }
+  const idx=INJ.findIndex(d=>d.n!==8&&d.nodes.includes(id)); go(order().indexOf(idx>=0?idx:7));
+}
+let pulseAnim=null;
+function mapFocus(d){
+  const hot=new Set(d.nodes);
+  document.querySelectorAll('#map .nd').forEach(g=>{ g.classList.toggle('hot',hot.has(g.id)); g.classList.toggle('dimn',!hot.has(g.id)); });
+  document.querySelectorAll('#map .edge').forEach(e=>{
+    if(e.classList.contains('link')){ const on=hot.has(e.dataset.a)&&hot.has(e.dataset.r); e.classList.toggle('dimn',!on); e.classList.toggle('flow',on); e.setAttribute('opacity',on?'1':'.55'); }
+    else { const [_,p,q]=e.id.split('-'); e.classList.toggle('dimn',!(hot.has(p)&&hot.has(q))); }
+  });
+  $('band').style.opacity=(d.n===8||d.n===7||d.n===1)?1:.25;
+  // pulse menuju node respons
+  const r=R.find(x=>x.n===d.n); const p=$('pulse').querySelector('circle');
+  if(pulseAnim) cancelAnimationFrame(pulseAnim);
+  const lk=document.querySelector(`#map .edge.link[data-r="${r.id}"]`);
+  if(lk){ const L=lk.getTotalLength(); const t0=performance.now(); const f=now=>{ const k=((now-t0)%1800)/1800; const pt=lk.getPointAtLength(L*k); p.setAttribute('cx',pt.x); p.setAttribute('cy',pt.y); pulseAnim=requestAnimationFrame(f); }; pulseAnim=requestAnimationFrame(f); }
+}
+
+/* ---------- SELECTOR, STORY ---------- */
+let mode='inj', cur=0, timer=null, pAnim=null;
+const order=()=>mode==='inj'?[0,1,2,3,4,5,6,7]:KRO_IDX;
+function buildSel(){
+  $('sel').innerHTML=order().map((i,k)=>{ const d=INJ[i]; return `<button class="pill" id="pl-${k}" onclick="go(${k})"><span class="t"><span>INJECT ${d.n}</span><span>${d.ic}</span></span><span class="n">${d.short}</span><span class="h">${d.time}</span></button>`; }).join('');
+}
+function setMode(m){ const n=INJ[order()[cur]].n; mode=m; $('mInj').classList.toggle('on',m==='inj'); $('mKro').classList.toggle('on',m==='kro'); buildSel(); go(order().indexOf(INJ.findIndex(d=>d.n===n)),true); toast(m==='inj'?'Urutan sesuai nomor inject':'Urutan sesuai waktu kejadian'); }
+const LV={crit:['KRITIS',5],elev:['WASPADA',3],rec:['PEMULIHAN',2]};
+function go(k,silent){
+  const ord=order(); if(k<0) k=ord.length-1; if(k>=ord.length) k=0; cur=k;
+  const d=INJ[ord[k]];
+  ord.forEach((_,j)=>{ const p=$('pl-'+j); p.className='pill'+(j<k?' done':'')+(j===k?' on '+d.lvl:''); });
+  $('prog').style.width=((k+1)/ord.length*100)+'%'; $('pos').textContent=`${k+1} / ${ord.length}`;
+  const df=$('defcon'); df.className='defcon '+d.lvl; $('defT').textContent='STATUS: '+LV[d.lvl][0];
+  df.querySelectorAll('i').forEach((b,i)=>b.style.background=i<LV[d.lvl][1]?'currentColor':'');
+  $('clkT').textContent=d.n===8?'23 Jun → 20 Des':'20 Des · '+d.time.replace(' WIB','');
+  const prev=k>0?INJ[ord[k-1]]:null, next=k<ord.length-1?INJ[ord[k+1]]:null;
+  $('story').innerHTML=`
+    <div class="meta"><span class="inum">INJECT ${d.n} / 8</span><span class="tchip">🕐 ${d.time}</span></div>
+    <div><div class="shead"><span class="ic">${d.ic}</span>${d.title}</div></div>
+    <div class="card"><div class="lbl"><span>📌 Fakta dari naskah</span></div><ul class="facts">${d.facts.map((f,i)=>`<li style="animation-delay:${i*.12}s">${f}</li>`).join('')}</ul></div>
+    <div class="card"><div class="lbl"><span>🔗 Benang merah</span><span class="ilx" style="text-transform:none;letter-spacing:0">keterangan alur</span></div><div class="bridge">${d.bridge}</div></div>
+    <div class="card"><div class="lbl"><span>🎯 Tekanan yang dihadapi</span><span class="ilx" style="text-transform:none;letter-spacing:0">ilustrasi</span></div><div class="press">${['Teknis','Operasional','Publik','Regulator/BSSN','Hukum','Pemerasan','Pihak ketiga','Tata kelola','Bisnis','Pembelajaran'].map(p=>`<span class="${d.press.includes(p)?'on':''}">${p}</span>`).join('')}</div></div>
+    <div class="link-row">
+      <div class="nav">${prev?`<button onclick="go(${k-1})">◀ Inject ${prev.n}</button>`:''}${next?`<button onclick="go(${k+1})">Inject ${next.n} ▶</button>`:''}</div></div>`;
+  mapFocus(d); dayFocus(d.n); dwellFocus(d.n); kpiFocus(d.n); kroFocus(d.n);
+  const tk=$('tkT'); tk.classList.remove('go'); void tk.offsetWidth; tk.classList.add('go'); tk.textContent=`INJECT ${d.n} · ${d.time} · ${d.facts[0]}`;
+  $('tkB').textContent=d.lvl==='crit'?'⚠ KRITIS':d.lvl==='elev'?'WASPADA':'UPDATE';
+  if(d.lvl==='crit'){ document.body.animate([{boxShadow:'inset 0 0 0 0 rgba(244,63,94,0)'},{boxShadow:'inset 0 0 0 10px rgba(244,63,94,.45)'},{boxShadow:'inset 0 0 0 0 rgba(244,63,94,0)'}],{duration:900}); }
+  if(!silent) d.lvl==='crit'?SFX.alarm():SFX.blip();
+}
+function togglePlay(){ if(timer){ stopPlay(); return; } $('playBtn').textContent='⏸ Jeda Tur'; go(cur); timer=setInterval(()=>{ if(cur>=7){ stopPlay(); toast('Tur selesai — seluruh cerita sudah ditelusuri.'); return; } go(cur+1); },9000); }
+function stopPlay(){ clearInterval(timer); timer=null; $('playBtn').textContent='▶ Tur Otomatis'; }
+
+/* ---------- DWELL ---------- */
+const DEV=[{d:0,ic:'🏢',t:'23 Jun',x:'Zero-day membobol vendor TI pihak ketiga',n:8},{d:100,ic:'🎣',t:'Okt',x:'Lowongan palsu, webshell di backup, mulai lateral',n:3},{d:131,ic:'🧅',t:'Nov',x:'Paket ±12.000 kredensial dijual di darkweb',n:3},{d:166,ic:'🛡️',t:'6 Des 23.40',x:'Sabotase retensi & kunci, ditahan Dual-Auth',n:5},{d:180,ic:'🔒',t:'20 Des',x:'Enkripsi, pemerasan, hari H TTX',n:2}];
+function buildDwell(){
+  const ax=$('dAxis'); DEV.forEach((e,i)=>{ const m=document.createElement('span'); m.className='mk'; m.id='mk'+i; m.style.left=(e.d/180*100)+'%'; m.textContent=e.ic; m.title=e.t+' · '+e.x; m.onclick=()=>go(order().indexOf(e.n-1)); ax.appendChild(m); });
+  $('dRet').style.left=(90/180*100)+'%'; $('dRet').style.right='-3px';
+  $('dMon').innerHTML=[['Jun',0],['Jul',8],['Agu',39],['Sep',70],['Okt',100],['Nov',131],['Des',161],['20 Des',180]].map(([m,d])=>`<span style="left:${d/180*100}%">${m}</span>`).join('');
+  $('dEv').innerHTML=DEV.map((e,i)=>`<div class="ev" id="ev${i}" onclick="go(order().indexOf(${e.n-1}))"><b>${e.ic} ${e.t}</b>${e.x}</div>`).join('');
+}
+let dwellDone=false;
+function dwellFocus(n){
+  DEV.forEach((e,i)=>{ const on=e.n===n||(n===8); $('mk'+i).classList.toggle('on',on&&n!==8); $('ev'+i).classList.toggle('on',on); });
+  if(!dwellDone){ dwellDone=true; $('dFill').style.width='100%'; const t0=performance.now(); const f=now=>{ const p=Math.min(1,(now-t0)/1600); $('dN').textContent=Math.round(180*p); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+}
+
+/* ---------- HARI H ---------- */
+const H0=2,H1=17; const hx=h=>((h-H0)/(H1-H0)*100);
+const BL=[{n:2,a:3.083,b:4.667,row:0,c:'#e11d48'},{n:1,a:7,b:8.5,row:1,c:'#f97316'},{n:3,a:10,b:11,row:0,c:'#7c3aed'},{n:4,a:11,b:13,row:1,c:'#dc2626'},{n:5,a:13,b:14,row:0,c:'#d97706'},{n:6,a:14,b:15,row:1,c:'#0d9488'},{n:7,a:15,b:16,row:0,c:'#be123c'},{n:8,a:16,b:17,row:1,c:'#059669'}];
+const TK=[[3.083,'03.05'],[4,'04.00'],[4.167,'04.10'],[4.667,'04.40'],[5,'05.00']];
+function buildDay(){
+  const tr=$('dTrack');
+  BL.forEach(b=>{ const e=document.createElement('div'); e.className='blk'; e.id='bl'+b.n; e.style.left=hx(b.a)+'%'; e.style.width=(hx(b.b)-hx(b.a))+'%'; e.style.top=(b.row?68:22)+'px'; e.style.background=b.c; e.style.color=b.c; e.innerHTML=`<span style="color:#fff">I${b.n}</span>`; e.title='Inject '+b.n; e.onclick=()=>go(order().indexOf(b.n-1)); tr.appendChild(e); });
+  TK.forEach(([h,l],i)=>{ const t=document.createElement('div'); t.className='tick'; t.style.left=hx(h)+'%'; tr.appendChild(t); if(i===0||i===2||i===4){ const L=document.createElement('div'); L.className='tickl'; L.style.left=hx(h)+'%'; L.textContent=l; tr.appendChild(L);} });
+  let hs=''; for(let h=H0;h<=H1;h++) if(h%2===0||h===H1) hs+=`<span style="left:${hx(h)}%">${String(h).padStart(2,'0')}.00</span>`; $('hrs').innerHTML=hs;
+}
+function dayFocus(n){ BL.forEach(b=>$('bl'+b.n).classList.toggle('on',b.n===n)); const b=BL.find(x=>x.n===n); $('now').style.left=hx(n===8?16:b.a)+'%'; }
+
+/* ---------- KPI ---------- */
+const KP=[{v:86,f:x=>x,l:'server terdampak',n:2},{v:1420,f:x=>x.toLocaleString('id-ID'),l:'direktori berisi README_RESTORE.txt',n:2},{v:18500,f:x=>x.toLocaleString('id-ID'),l:'panggilan pengaduan',n:1},{v:42000,f:x=>x.toLocaleString('id-ID'),l:'pesan pengaduan',n:1},{v:12000,f:x=>'±'+x.toLocaleString('id-ID'),l:'kredensial dijual di darkweb',n:3},{v:13,f:x=>x+'/14',l:'restore point terkontaminasi',n:4},{v:12,f:x=>'±'+x+' mgg',l:'kekosongan data opsi B',n:6},{v:1.2,f:x=>x.toFixed(1).replace('.',',')+' jt',l:'data nasabah diancam dirilis',n:7},{v:180,f:x=>'±'+x,l:'hari dwell time',n:8}];
+function buildKpi(){
+  $('kpis').innerHTML=KP.map((k,i)=>`<div class="kpi" id="kp${i}" onclick="go(order().indexOf(${k.n-1}))"><b id="kv${i}">0</b><small>${k.l}</small><i>INJECT ${k.n}</i></div>`).join('');
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ io.disconnect(); KP.forEach((k,i)=>{ const t0=performance.now(); const f=now=>{ const p=Math.min(1,(now-t0)/1400), v=k.v*(1-Math.pow(1-p,3)); $('kv'+i).textContent=k.f(k.v<5?v:Math.round(v)); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); } }); });
+  io.observe($('kpis')); setTimeout(()=>{ if($('kv0').textContent==='0') io.takeRecords&&io.disconnect(), KP.forEach((k,i)=>$('kv'+i).textContent=k.f(k.v)); },2500);
+}
+function kpiFocus(n){ KP.forEach((k,i)=>$('kp'+i).classList.toggle('on',k.n===n)); }
+
+/* ---------- KRONOLOGI BERURUTAN (fakta naskah) ---------- */
+const KR=[
+ {p:1,t:'23 Jun 2026',e:'🏢',ti:'Zero-day membobol vendor TI',d:'Kerentanan zero-day pada aplikasi publik dipakai membobol vendor TI pihak ketiga; dwell time mulai berjalan.',ij:[3,8]},
+ {p:1,t:'Sejak Okt 2026',e:'🎣',ti:'Lowongan kerja palsu',d:'Karyawan termasuk staf infrastruktur TI menerima tawaran kerja palsu memakai data kontak karyawan & nama vendor mitra.',ij:[3,8]},
+ {p:1,t:'Okt 2026',e:'🦠',ti:'Malware & VPN tanpa MFA',d:'Berkas "tes teknis" mencuri kata sandi & sesi login; penyerang masuk VPN tanpa verifikasi MFA.',ij:[3]},
+ {p:1,t:'Okt 2026',e:'📇',ti:'Direktori & webshell',d:'Akun admin infrastruktur mengunduh ±12.000 akun dari direktori; webshell & svc_backup_adm2 tertanam di backup.',ij:[3,4,8]},
+ {p:1,t:'Nov 2026',e:'🧅',ti:'Kredensial dijual di darkweb',d:'Paket ±12.000 kredensial akun Bank BNI dijual, termasuk kata sandi otorisator konsol backup.',ij:[3,5]},
+ {p:1,t:'6 Des · 23.40',e:'🛡️',ti:'Sabotase backup ditahan',d:'Percobaan retensi 7 hari & ekspor kunci enkripsi gagal karena Dual-Authorization; peringatan tidak dieskalasikan ke SOC.',ij:[5]},
+ {p:2,t:'03.05 WIB',e:'🛑',ti:'Aturan SIEM dimatikan',d:'Aturan deteksi SIEM dinonaktifkan memakai akun administrator yang sah; SIEM tidak memberi peringatan.',ij:[2]},
+ {p:2,t:'04.00 WIB',e:'🔒',ti:'Enkripsi massal',d:'Server & database critical termasuk switching dan core banking terenkripsi; README_RESTORE.txt di 1.420 direktori pada 86 server.',ij:[2]},
+ {p:2,t:'04.10 WIB',e:'📟',ti:'Alarm CSOC',d:'Lonjakan alarm transaksi gagal, awalnya diasumsikan gangguan jaringan operasional biasa.',ij:[1]},
+ {p:2,t:'04.40 WIB',e:'🔄',ti:'Reboot otomatis',d:'Server utama reboot otomatis, bukti RAM terhapus; seluruh server tetap terkunci.',ij:[2]},
+ {p:2,t:'05.00 WIB',e:'📧',ti:'Email BSSN (TLP:RED)',d:'BSSN mengirim email resmi terkait lalu lintas data keluar mencurigakan dari infrastruktur BNI.',ij:[1]},
+ {p:2,t:'07.00 – 08.30',e:'📢',ti:'Komplain publik',d:'18.500 panggilan dan 42.000 pesan pengaduan; #BNIDOWN trending nomor satu nasional.',ij:[1]},
+ {p:2,t:'10.00 – 11.00',e:'🔎',ti:'Kebocoran darkweb ditemukan',d:'Tim CSOC, diperkuat notifikasi BSSN, menemukan penjualan paket ±12.000 kredensial.',ij:[3]},
+ {p:2,t:'11.00 – 13.00',e:'🧱',ti:'Isolasi & DRP',d:'Jaringan diisolasi, DRP dimulai; 13 dari 14 restore point tercemar, pemulihan dari backup terbaru tidak dapat dilakukan.',ij:[4]},
+ {p:2,t:'13.00 – 14.00',e:'📜',ti:'Forensik log backup',d:'Jejak sabotase 6 Desember (H-14) terungkap di log konsol backup.',ij:[5]},
+ {p:2,t:'14.00 – 15.00',e:'⚖️',ti:'Debat opsi pemulihan',d:'RD, RC, CRT, ETF membahas opsi A (tercepat), B (arsip September bersih), C (golden image, paling aman).',ij:[6]},
+ {p:2,t:'15.00 – 16.00',e:'💰',ti:'Pemerasan & UU PDP',d:'Sampel 500 baris diunggah; ancaman rilis 1,2 juta data jika USD 2.000.000 tidak dibayar dalam 24 jam; notifikasi UU PDP 3×24 jam.',ij:[7]},
+ {p:2,t:'16.00 · Closing',e:'🕳️',ti:'Dwell time terungkap',d:'Dwell time ±180 hari; retensi backup 90 hari tidak efektif karena masa penyusupan lebih panjang.',ij:[8]}
+];
+function buildKro(){
+  const CR=/Enkripsi|Pemerasan|Komplain|SIEM/i;
+  let h='', row=1;
+  const put=(html,col,cls='')=>{ h+=html.replace('<div class="','<div style="grid-row:'+row+';grid-column:'+col+'" class="'+cls); };
+  const vconn=(col,p)=>{ put(`<div class="fx cn vc turn p${p}" id="v${row}"></div>`,col); row++; };
+  put('<div class="fx term st" id="fxS">▶ MULAI<small>23 Juni 2026 · penyusupan pertama</small></div>',1); row++;
+  vconn(1,1);
+  let seq=0, endCol=1;
+  [1,2].forEach(ph=>{
+    const items=KR.map((k,i)=>({k,i})).filter(o=>o.k.p===ph);
+    put(`<div class="fx ph p${ph}" id="fxp${ph}">${ph===1?'◆ FASE SENYAP PENYERANG<small>23 Juni – 6 Desember 2026 · belum terdeteksi</small>':'◆ HARI H · MINGGU, 20 DESEMBER 2026<small>dari serangan dini hari hingga closing TTX</small>'}</div>`,'1/-1'); row++;
+    vconn(1,ph);
+    for(let s=0;s<items.length;s+=3){
+      const grp=items.slice(s,s+3), ltr=(seq%2===0);
+      grp.forEach((o,j)=>{
+        const col=ltr?1+2*j:5-2*j, k=o.k, i=o.i;
+        put(`<div class="fx sb p${k.p}${CR.test(k.ti)?' crit':''}" id="kb${i}" onclick="openFromKro(${k.ij[0]})"><div class="hd"><span class="no">${i+1}</span><span class="tm">${k.t}</span></div><div class="bd"><div class="ti"><span class="e">${k.e}</span>${k.ti}</div><div class="ds">${k.d}</div><div class="ij">${k.ij.map(n=>`<span>INJECT ${n}</span>`).join('')}</div></div></div>`,col);
+        if(j<grp.length-1) put(`<div class="fx hc p${k.p}${ltr?'':' rtl'}" id="h${i}"></div>`,ltr?2+2*j:4-2*j);
+        endCol=col;
+      });
+      row++; seq++;
+      const last=(s+3>=items.length);
+      if(!last) vconn(endCol,ph);
+    }
+    // turun ke banner berikutnya / closing: pindah ke kolom 1 bila perlu
+    vconn(endCol,ph);
+  });
+  put('<div class="fx term en" id="fxE">■ CLOSING TTX<small>pembelajaran &amp; perbaikan</small></div>',endCol); row++;
+  $('fv').innerHTML=h;
+}
+/* ---------- PANAH KETERIKATAN ---------- */
+const LK=[
+ {s:0, t:17,side:'L',lbl:'Dwell time ±180 hari dihitung sejak penyusupan vendor ini'},
+ {s:3, t:13,side:'R',lbl:'Webshell & svc_backup_adm2 yang tertanam membuat restore point tercemar'},
+ {s:4, t:12,side:'L',lbl:'Paket kredensial inilah yang ditemukan Tim CSOC & BSSN'},
+ {s:5, t:14,side:'R',lbl:'Percobaan sabotase 6 Des terungkap lewat forensik log'},
+ {s:7, t:11,side:'L',lbl:'Layanan lumpuh akibat enkripsi memicu komplain publik'},
+ {s:10,t:16,side:'R',lbl:'Data yang keluar (laporan BSSN) dipakai untuk memeras'},
+ {s:13,t:15,side:'R',lbl:'Backup tercemar memaksa tim memperdebatkan opsi pemulihan'}
+];
+let lkOn=true;
+function drawLinks(){
+  const fv=$('fv'); if(!fv||fv.offsetParent===null) return;
+  let svg=$('lk'); if(!svg){ svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.id='lk'; svg.setAttribute('class','lk'); fv.appendChild(svg); }
+  svg.classList.toggle('off',!lkOn);
+  const B=fv.getBoundingClientRect(), R=el=>{ const q=el.getBoundingClientRect(); return {l:q.left-B.left,r:q.right-B.left,t:q.top-B.top,b:q.bottom-B.top,cx:(q.left+q.right)/2-B.left}; };
+  const boxes=[...fv.querySelectorAll('.sb')]; if(!boxes.length) return;
+  const L=Math.min(...boxes.map(b=>R(b).l)), Rr=Math.max(...boxes.map(b=>R(b).r));
+  const cnt={L:0,R:0};
+  let h='<defs><marker id="lkA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--amber)"/></marker></defs>';
+  LK.forEach((k,i)=>{
+    const s=R($('kb'+k.s)), d=R($('kb'+k.t)), lane=cnt[k.side]++;
+    const off=(i%4-1.5)*14, gy=12+(i%4)*9;
+    const sx=s.cx+off, tx=d.cx-off, gx=k.side==='L'?L-18-lane*13:Rr+18+lane*13;
+    const y1=s.b+gy, y2=d.t-gy;
+    const path=`M${sx} ${s.b} V${y1} H${gx} V${y2} H${tx} V${d.t-3}`;
+    h+=`<path class="lkp" id="lk${i}" data-s="${k.s}" data-t="${k.t}" d="${path}" marker-end="url(#lkA)"/>`;
+    h+=`<g class="lkb" id="lkb${i}" style="pointer-events:auto;cursor:pointer" onmouseenter="hiLink(${i})" onmouseleave="hiLink(-1)"><circle cx="${gx}" cy="${Math.min(y1+34+lane*30,(y1+y2)/2)}" r="10"/><text x="${gx}" y="${Math.min(y1+34+lane*30,(y1+y2)/2)}">${i+1}</text></g>`;
+  });
+  svg.innerHTML=h;
+}
+function buildLegend(){
+  $('lkleg').innerHTML=LK.map((k,i)=>`<div class="lki" onmouseenter="hiLink(${i})" onmouseleave="hiLink(-1)" onclick="hiLink(${i},true)"><span class="b">${i+1}</span><span><span class="ft">#${k.s+1} ${KR[k.s].ti} ➜ #${k.t+1} ${KR[k.t].ti}</span>${k.lbl}</span></div>`).join('');
+  document.querySelectorAll('#fv .sb').forEach(b=>{ const i=+b.id.slice(2); b.addEventListener('mouseenter',()=>hiBox(i)); b.addEventListener('mouseleave',()=>hiLink(-1)); });
+}
+function hiClear(){ document.querySelectorAll('.lkp,.lkb').forEach(e=>e.classList.remove('on','dim')); document.querySelectorAll('.sb.rel').forEach(e=>e.classList.remove('rel')); }
+function hiLink(i,stick){
+  hiClear(); if(i<0) return;
+  LK.forEach((k,j)=>{ $('lk'+j).classList.add(j===i?'on':'dim'); $('lkb'+j).classList.toggle('dim',j!==i); });
+  $('kb'+LK[i].s).classList.add('rel'); $('kb'+LK[i].t).classList.add('rel');
+  if(stick) $('kb'+LK[i].t).scrollIntoView({behavior:'smooth',block:'center'});
+}
+function hiBox(b){
+  hiClear(); const rel=LK.map((k,j)=>(k.s===b||k.t===b)?j:-1).filter(j=>j>=0); if(!rel.length) return;
+  LK.forEach((k,j)=>{ $('lk'+j).classList.add(rel.includes(j)?'on':'dim'); $('lkb'+j).classList.toggle('dim',!rel.includes(j)); if(rel.includes(j)){ $('kb'+k.s).classList.add('rel'); $('kb'+k.t).classList.add('rel'); } });
+}
+function toggleLinks(){ lkOn=!lkOn; $('lkBtn').textContent='🔗 Keterikatan: '+(lkOn?'Nyala':'Mati'); $('lkBtn').classList.toggle('btn-on',lkOn); $('lkleg').classList.toggle('off',!lkOn); $('lkh').style.display=lkOn?'':'none'; drawLinks(); }
+let rzT; window.addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(drawLinks,200); });
+function openFromKro(n){ showTab('peta'); go(order().indexOf(n-1)); window.scrollTo({top:0,behavior:'smooth'}); }
+function kroFocus(n){ /* sorot kotak saat tab kronologi dibuka */ KR.forEach((k,i)=>{ const b=$('kb'+i); if(b) b.style.outline=k.ij.includes(n)?'':'' ; }); }
+let kroT=[];
+function playKro(){
+  kroT.forEach(clearTimeout); kroT=[]; stopPlay();
+  showAllKro(); drawLinks(); hiClear();
+  const els=[...document.querySelectorAll('#fv .fx')];
+  els.forEach(e=>{ e.classList.add('hide'); e.classList.remove('cur'); });
+  LK.forEach((_,j)=>{ $('lk'+j).classList.add('hid'); $('lkb'+j).classList.add('hid'); });
+  $('kroPlay').textContent='⏳ Mengalir…';
+  let t=300, prev=null;
+  els.forEach(e=>{
+    const isBox=e.classList.contains('sb'), isCn=e.classList.contains('cn')||e.classList.contains('hc');
+    kroT.push(setTimeout(()=>{
+      e.classList.remove('hide');
+      if(isBox){ if(prev) prev.classList.remove('cur'); e.classList.add('cur'); prev=e; e.scrollIntoView({behavior:'smooth',block:'center'});
+        const i=+e.id.slice(2), k=KR[i]; e.classList.contains('crit')?SFX.alarm():SFX.blip();
+        LK.forEach((l,j)=>{ if(l.t===i){ $('lk'+j).classList.remove('hid'); $('lkb'+j).classList.remove('hid'); $('lk'+j).classList.add('on'); setTimeout(()=>$('lk'+j).classList.remove('on'),1400); } });
+        const tk=$('tkT'); tk.classList.remove('go'); void tk.offsetWidth; tk.classList.add('go'); tk.textContent=`#${i+1} · ${k.t} · ${k.ti} — ${k.d}`; }
+      else if(!isCn){ e.scrollIntoView({behavior:'smooth',block:'center'}); SFX.blip(); }
+    },t));
+    t+= isCn?350 : isBox?1500 : 900;
+  });
+  kroT.push(setTimeout(()=>{ if(prev) prev.classList.remove('cur'); $('kroPlay').textContent='▶ Putar Alur'; toast('Alur selesai — 18 kejadian, dari penyusupan hingga closing.'); },t));
+}
+function showAllKro(){ kroT.forEach(clearTimeout); kroT=[]; document.querySelectorAll('.lkp,.lkb').forEach(e=>e.classList.remove('hid')); document.querySelectorAll('#fv .fx').forEach(e=>e.classList.remove('hide','cur')); $('kroPlay').textContent='▶ Putar Alur'; }
+function showTab(x){
+  $('pane-peta').hidden=x!=='peta'; $('pane-kro').hidden=x!=='kro';
+  $('tb-peta').classList.toggle('on',x==='peta'); $('tb-kro').classList.toggle('on',x==='kro');
+  if(x==='kro'){ stopPlay(); requestAnimationFrame(()=>requestAnimationFrame(drawLinks)); } else { showAllKro(); }
+  window.scrollTo({top:0,behavior:'smooth'}); SFX.blip();
+}
+/* ---------- MODAL PETA KRONOLOGI (gaya Bank Jakarta) ---------- */
+const LC={crit:'#e11d48',elev:'#d97706',rec:'#059669'};
+function openModal(){
+  stopPlay(); $('mMode').textContent=mode==='inj'?'INJECT':'KEJADIAN';
+  const ord=order();
+  $('mbody').innerHTML=ord.map((i,k)=>{ const d=INJ[i]; return (k?'<div class="mdown">▼</div>':'')+`<div class="mitem ${k===cur?'current':''}" style="animation-delay:${k*.05}s" onclick="closeModal();go(${k})"><span class="mn" style="background:${LC[d.lvl]}">${d.n}</span><div class="mt"><b>INJECT ${d.n} — ${d.title}</b><span>${d.time}</span></div><p>${d.facts.slice(0,2).join(' ')}</p><div class="br"><b>Jembatan cerita:</b> ${d.bridge}</div></div>`; }).join('');
+  $('mbg').classList.add('open'); SFX.blip();
+}
+function closeModal(){ $('mbg').classList.remove('open'); }
+/* ---------- SUARA, TEMA, UTIL ---------- */
+let AC=null,M=null,snd=true,acted=false;
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{acted=true},{capture:true}));
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); M=AC.createGain(); M.gain.value=.5; M.connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,d,type='sine',v=.15,w=0){ if(!(snd&&acted)) return; const c=ac(),t=c.currentTime+w,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.015); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(M); o.start(t); o.stop(t+d+.05); }
+const SFX={blip(){ tone(880,.08,'sine',.12); tone(1320,.09,'sine',.08,.06); },alarm(){ for(let i=0;i<4;i++) tone(i%2?620:930,.18,'square',.07,i*.2); }};
+function toggleSound(){ snd=!snd; $('sndBtn').textContent=snd?'🔊 Suara':'🔇 Suara'; $('sndBtn').classList.toggle('btn-on',snd); if(snd){acted=true;SFX.blip();} }
+function toggleTheme(){ const l=document.body.classList.toggle('light'); $('themeBtn').textContent=l?'🌙 Mode Gelap':'☀️ Mode Terang'; }
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); return; } if($('mbg').classList.contains('open')) return; if(e.target.tagName==='BUTTON'&&e.key===' ') return; if(e.key==='ArrowRight'){e.preventDefault();stopPlay();go(cur+1);} else if(e.key==='ArrowLeft'){e.preventDefault();stopPlay();go(cur-1);} else if(e.key===' '){e.preventDefault();togglePlay();} else if(e.key==='m'||e.key==='M') toggleSound(); });
+
+buildMap(); buildSel(); buildDwell(); buildDay(); buildKpi(); buildKro(); buildLegend(); go(0,true);
+</script>
+</body>
+</html>
